@@ -160,10 +160,16 @@ public partial class MainWindow : Window
         UpdatePassThrough();
     }
 
-    // The window handle exists now: hooks window messages and moves to the saved pixel position.
+    // The window handle exists now: hooks window messages, keeps the widget out of Alt+Tab and moves to the saved
+    // pixel position.
     private void OnSourceInitialized(object? sender, EventArgs e)
     {
         HwndSource.FromHwnd(Handle)?.AddHook(WindowProc);
+
+        // ShowInTaskbar only covers the taskbar; Alt+Tab lists any visible top-level window unless it's a tool window.
+        // Set before the window is shown, so no frame refresh is needed.
+        nint style = User32.GetWindowLongPtr(Handle, User32.GwlExStyle);
+        User32.SetWindowLongPtr(Handle, User32.GwlExStyle, style | User32.WsExToolWindow);
 
         if (_restorePoint is User32.Point point)
         {
