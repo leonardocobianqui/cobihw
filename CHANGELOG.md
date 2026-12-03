@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-02
+
+### Fixed
+
+- The widget showed up in the Alt+Tab list.
+
 ## [1.2.0] - 2026-10-30
 
 ### Added
@@ -60,7 +66,8 @@ First public release.
 - Start with Windows, and an option to remove everything the app registered in Windows.
 - Portable and framework-dependent packages for Windows x64.
 
-[Unreleased]: https://github.com/leonardocobianqui/cobihw/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/leonardocobianqui/cobihw/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/leonardocobianqui/cobihw/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/leonardocobianqui/cobihw/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/leonardocobianqui/cobihw/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/leonardocobianqui/cobihw/releases/tag/v1.0.0
