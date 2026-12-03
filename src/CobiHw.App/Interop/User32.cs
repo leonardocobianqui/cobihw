@@ -13,6 +13,8 @@ internal static partial class User32
     public const int GwlExStyle = -20;
     /// <summary>WS_EX_TRANSPARENT: on a layered window, mouse input goes to the windows below.</summary>
     public const nint WsExTransparent = 0x20;
+    /// <summary>WS_EX_TOOLWINDOW: a tool window stays out of the taskbar and of the Alt+Tab list.</summary>
+    public const nint WsExToolWindow = 0x80;
     /// <summary>VK_LBUTTON.</summary>
     public const int VkLeftButton = 0x01;
     /// <summary>WM_MOVING: the window is being dragged; lParam points to its rectangle.</summary>
