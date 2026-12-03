@@ -2,8 +2,8 @@
 
   <PropertyGroup>
     <!-- Shared by every project. Update Version and ReleaseDate for each release. -->
-    <Version>1.2.0</Version>
-    <ReleaseDate>2026-10-30</ReleaseDate>
+    <Version>1.2.1</Version>
+    <ReleaseDate>2026-12-02</ReleaseDate>
     <Product>cobihw</Product>
     <Authors>Leonardo Cobianqui</Authors>
     <Company>Leonardo Cobianqui</Company>
