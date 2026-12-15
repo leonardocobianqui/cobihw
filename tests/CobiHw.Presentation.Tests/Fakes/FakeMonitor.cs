@@ -5,7 +5,9 @@ namespace CobiHw.Presentation.Tests.Fakes;
 /// <summary>Hardware that always reads the same, counting how often it was asked.</summary>
 internal sealed class FakeMonitor : IHardwareMonitor
 {
+    private readonly Lock _lock = new();
     private int _samples;
+    private NetworkUsage _usage = NetworkUsage.None;
 
     /// <summary>CPU at 13%, RAM at a third, one GPU and one disk.</summary>
     public static HardwareSnapshot Reading { get; } = new(
@@ -21,7 +23,7 @@ internal sealed class FakeMonitor : IHardwareMonitor
 
     public int Resets { get; private set; }
 
-    /// <summary>What <see cref="ExportNetworkSession"/> hands out, so a test can find it in the saved file.</summary>
+    /// <summary>What <see cref="CheckpointNetwork"/> hands out, so a test can find it in the saved file.</summary>
     public NetworkSessionState Session { get; } = new() { ReceivedBytes = 1234, SentBytes = 567 };
 
     public HardwareSnapshot Sample()
@@ -36,7 +38,26 @@ internal sealed class FakeMonitor : IHardwareMonitor
         Resets++;
     }
 
-    public NetworkSessionState ExportNetworkSession() => Session;
+    /// <summary>Usage the next <see cref="TakeNetworkUsage"/> or <see cref="CheckpointNetwork"/> hands over, as if the network moved it.</summary>
+    public void Move(NetworkUsage usage)
+    {
+        lock (_lock)
+        {
+            _usage = usage;
+        }
+    }
+
+    public NetworkUsage TakeNetworkUsage()
+    {
+        lock (_lock)
+        {
+            NetworkUsage usage = _usage;
+            _usage = NetworkUsage.None;
+            return usage;
+        }
+    }
+
+    public NetworkCheckpoint CheckpointNetwork() => new(Session, TakeNetworkUsage());
 
     public void Dispose()
     {

@@ -1,14 +1,15 @@
 using System.ComponentModel;
 using CobiHw.Core;
 using CobiHw.Core.Network;
+using CobiHw.Presentation.History;
 using CobiHw.Presentation.Localization;
 using CobiHw.Presentation.Settings;
 
 namespace CobiHw.Presentation;
 
 /// <summary>
-/// Everything the widget app does besides drawing: keeps the settings and saves them, samples the hardware, pings, and
-/// applies what the tray menu, the widget and the settings window ask for. The platform comes in through
+/// Everything the widget app does besides drawing: keeps the settings and saves them, samples the hardware, pings,
+/// records the network usage history, and applies what the tray menu, the widget and the settings window ask for. The platform comes in through
 /// <see cref="IWidgetHost"/>, so the Windows and Linux apps share all of it.
 /// </summary>
 /// <remarks>
@@ -21,12 +22,13 @@ public sealed class WidgetController : IDisposable
     private static readonly TimeSpan SampleInterval = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan PingInterval = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan PingTimeout = TimeSpan.FromSeconds(2);
-    // Keeps the window position and network totals on disk in case the app is killed rather than closed.
+    // Keeps the window position, network totals and usage history on disk in case the app is killed rather than closed.
     private static readonly TimeSpan AutoSaveInterval = TimeSpan.FromMinutes(1);
 
     private readonly IWidgetHost _host;
     private readonly IHardwareMonitor _monitor;
     private readonly SettingsStore _store;
+    private readonly HistoryStore _historyStore;
     private readonly TimeProvider _time;
     private readonly Func<string, TimeSpan, CancellationToken, Task<long?>> _ping;
     private readonly CancellationTokenSource _stop = new();
@@ -59,13 +61,15 @@ public sealed class WidgetController : IDisposable
         _time = time;
         _ping = ping;
         Settings = settings;
+        _historyStore = HistoryStore.BesideSettings(store);
+        NetworkHistory = _historyStore.Load();
         SpeedTest = speedTest;
         ViewModel = new MainViewModel(CurrentSettings(), speedTest) { Layout = settings.Layout };
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
         speedTest.Completed += OnSpeedTestCompleted;
     }
 
-    /// <summary>Raised on the UI thread after each reading, once the widget shows it.</summary>
+    /// <summary>Raised on the UI thread after each reading, once the widget shows it and the history holds it.</summary>
     public event EventHandler<HardwareSnapshot>? Sampled;
 
     /// <summary>Raised after "Apply" in the settings window, before the settings are saved.</summary>
@@ -76,6 +80,9 @@ public sealed class WidgetController : IDisposable
 
     /// <summary>What the widget shows.</summary>
     public MainViewModel ViewModel { get; }
+
+    /// <summary>Network usage per day, up to the latest reading.</summary>
+    public NetworkHistory NetworkHistory { get; }
 
     /// <summary>The speed test, shared by the widget and the settings window.</summary>
     public SpeedTestViewModel SpeedTest { get; }
@@ -121,12 +128,16 @@ public sealed class WidgetController : IDisposable
     /// <summary>Saves now, without waiting for a busy settings file.</summary>
     public void Save() => Save(TimeSpan.Zero);
 
-    /// <summary>Saves the settings together with the live window position and network totals.</summary>
-    /// <param name="patience">How long to wait for a settings file another process is writing.</param>
+    /// <summary>Saves the settings together with the live window position and network totals, then the usage history.</summary>
+    /// <param name="patience">How long to wait for a settings or history file another process is writing.</param>
     public void Save(TimeSpan patience)
     {
         CaptureLiveState();
-        _ = _store.Save(Settings, patience);
+
+        if (_store.Save(Settings, patience))
+        {
+            SaveHistory(patience);
+        }
     }
 
     /// <summary>Puts the widget above or under other windows.</summary>
@@ -191,6 +202,10 @@ public sealed class WidgetController : IDisposable
         SettingsViewModel?.SyncScale(percent);
         Save();
     }
+
+    /// <summary>Erases the network usage history, on disk too.</summary>
+    /// <returns>False when the file couldn't be written now; it's written empty on the next save.</returns>
+    public bool ClearNetworkHistory() => _historyStore.Clear(NetworkHistory);
 
     /// <summary>Starts the network session totals over.</summary>
     public void ResetNetworkSession()
@@ -344,7 +359,14 @@ public sealed class WidgetController : IDisposable
     public bool RemoveOtherProfiles()
     {
         CaptureLiveState();
-        return _store.RemoveOtherProfiles(Settings);
+
+        if (!_store.RemoveOtherProfiles(Settings))
+        {
+            return false;
+        }
+
+        SaveHistory(TimeSpan.Zero);
+        return true;
     }
 
     private SavedSettings CurrentSettings() => new(Settings.Display, Settings.Colors, Settings.Network, Settings.Appearance, CurrentGeneral());
@@ -435,8 +457,20 @@ public sealed class WidgetController : IDisposable
             Settings.WindowTop = null;
         }
 
-        Settings.NetworkSession = _monitor.ExportNetworkSession();
+        // The session and the usage up to it come in one step, so the history saved next matches the saved counters.
+        NetworkCheckpoint checkpoint = _monitor.CheckpointNetwork();
+        RecordNetworkUsage(checkpoint.Usage);
+        Settings.NetworkSession = checkpoint.Session;
     }
+
+    // Written only after the settings: if the network counters didn't reach the disk, the next start counts those bytes
+    // again from the older counters, and a history already holding them would count them twice.
+    private void SaveHistory(TimeSpan patience) => _ = _historyStore.Save(NetworkHistory, patience);
+
+    // Usage goes to the day of the local clock when it's handed over; the bytes from while the app was closed go to the
+    // day it starts.
+    private void RecordNetworkUsage(NetworkUsage usage) =>
+        NetworkHistory.Record(DateOnly.FromDateTime(_time.GetLocalNow().DateTime), usage);
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -464,6 +498,7 @@ public sealed class WidgetController : IDisposable
             {
                 HardwareSnapshot snapshot = await Task.Run(() => _monitor.Sample(), cancellationToken);
                 ViewModel.Apply(snapshot);
+                RecordNetworkUsage(_monitor.TakeNetworkUsage());
                 Sampled?.Invoke(this, snapshot);
             }
         }

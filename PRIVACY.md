@@ -4,7 +4,8 @@ cobihw doesn't collect or send any personal data. It has no telemetry, no analyt
 
 ## What stays on your computer
 
-- **Hardware readings** are read from Windows and shown on the screen. They aren't saved, except the network totals of the current session and the result of the last speed test, which are kept in the settings file.
+- **Hardware readings** are read from Windows and shown on the screen. They aren't saved, except the network totals of the current session and the result of the last speed test, which are kept in the settings file, and the network usage history below.
+- **Network usage history:** bytes received and sent per day, in total and for each network device, identified by its name and id. It's saved in `cobihw.history.json`, next to the settings file, with the same one section per computer and user, and kept until you clear it. Nothing in it leaves your computer unless you export it.
 - **Settings** are saved in `cobihw.settings.json`, in the same folder as `cobihw.exe`. The file holds one section per computer and Windows user, identified by the computer name, the Windows user name and the user's security identifier (SID), so several PCs can share one portable folder. You can remove the other sections in **Settings → General**.
 - **Windows entries:** when you turn them on, cobihw adds a "Start with Windows" entry to your user's registry and an "FPS" scheduled task. **Settings → General → Remove cobihw from Windows** deletes both.
 
