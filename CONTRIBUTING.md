@@ -46,9 +46,10 @@ dotnet build cobihw.slnx -p:EnableWindowsTargeting=true
 ```powershell
 dotnet test --project tests/CobiHw.Tests/CobiHw.Tests.csproj
 dotnet test --project tests/CobiHw.Core.Tests/CobiHw.Core.Tests.csproj
+dotnet test --project tests/CobiHw.Presentation.Tests/CobiHw.Presentation.Tests.csproj
 ```
 
-`CobiHw.Tests` needs Windows. `CobiHw.Core.Tests` (Core and the Linux readers) runs anywhere.
+`CobiHw.Tests` needs Windows. `CobiHw.Core.Tests` (Core and the Linux readers) and `CobiHw.Presentation.Tests` (`WidgetController`) run anywhere.
 
 Or, in Visual Studio: **Test → Test Explorer → Run All**.
 
@@ -58,7 +59,8 @@ Or, in Visual Studio: **Test → Test Explorer → Run All**.
 - Tests that touch files use `TempSettingsFile`, which works in its own temporary folder.
 - The speed test runs against `FakeCloudflare`, a simulated server; no test uses the internet.
 - The Linux readers run against `FakeSystem`, a temporary folder laid out like `/proc` and `/sys`; `Notebook` holds real readings from a laptop.
-- The [build workflow](.github/workflows/build.yml) builds and runs the tests on every push to `main` and on every pull request: on Windows in a 64-bit and in a 32-bit process, and on Linux it runs `CobiHw.Core.Tests` and builds the Linux app.
+- `WidgetController` runs against `FakeHost` and `FakeMonitor`, with a `FakeTimeProvider` clock that the test moves by hand, so a one-minute save happens instantly.
+- The [build workflow](.github/workflows/build.yml) builds and runs the tests on every push to `main` and on every pull request: on Windows in a 64-bit and in a 32-bit process, and on Linux it runs `CobiHw.Core.Tests` and `CobiHw.Presentation.Tests` and builds the Linux app.
 
 Add or update tests for every change in behavior.
 

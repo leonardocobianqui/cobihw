@@ -27,21 +27,22 @@ using Forms = System.Windows.Forms;
 namespace CobiHw.App;
 
 /// <summary>
-/// Application entry: loads the settings, creates the widget, the tray icon and the background loops, and connects every window.
+/// Application entry: loads the settings, creates the widget and the tray icon, hands both to the shared
+/// <see cref="WidgetController"/>, and opens every other window.
 /// Runs as a single instance per user session; launching it again just shows the widget.
 /// </summary>
-public partial class App : Application
+/// <remarks>
+/// This class is the controller's <see cref="IWidgetHost"/> on Windows. What stays here is what only Windows has: FPS and
+/// the elevation it needs, the startup entry, network change notifications, the dialogs and the settings file retry.
+/// </remarks>
+public partial class App : Application, IWidgetHost
 {
-    private static readonly TimeSpan SampleInterval = TimeSpan.FromSeconds(1);
-    private static readonly TimeSpan AutoSaveInterval = TimeSpan.FromMinutes(1);
     // How long to wait for a settings file another process is writing.
     private static readonly TimeSpan SettingsLoadPatience = TimeSpan.FromSeconds(5);
     // While the file stays busy, checks it again at this interval.
     private static readonly TimeSpan SettingsRetryInterval = TimeSpan.FromSeconds(5);
     // The last save on exit waits at most this long for a busy file.
     private static readonly TimeSpan ExitSavePatience = TimeSpan.FromSeconds(2);
-    private static readonly TimeSpan PingInterval = TimeSpan.FromSeconds(5);
-    private static readonly TimeSpan PingTimeout = TimeSpan.FromSeconds(2);
     // Long enough for the speed test transfers.
     private static readonly TimeSpan HttpRequestTimeout = TimeSpan.FromSeconds(60);
     /// <summary>App icon inside the resources: tray, About and the title bar of the windows.</summary>
@@ -49,18 +50,16 @@ public partial class App : Application
     // ERROR_CANCELLED: the user declined the UAC prompt.
     private const int ErrorCancelled = 1223;
 
-    private readonly CancellationTokenSource _shutdown = new();
     private SingleInstance? _singleInstance;
     private SettingsStore? _settingsStore;
     private AppSettings _settings = new();
     private HardwareMonitor? _monitor;
     private HttpClient? _http;
     private SpeedTestViewModel? _speedTest;
-    private MainViewModel? _viewModel;
+    private WidgetController? _controller;
     private MainWindow? _window;
     private TrayIcon? _trayIcon;
     private SettingsWindow? _settingsWindow;
-    private SettingsViewModel? _settingsViewModel;
     private NetworkDevicesWindow? _networkDevicesWindow;
     private AboutWindow? _aboutWindow;
     private SpeedTestWindow? _speedTestWindow;
@@ -69,7 +68,6 @@ public partial class App : Application
     private bool _openingSettings;
     // Only the first unhandled error is shown.
     private bool _showingError;
-    private DispatcherTimer? _autoSaveTimer;
     private FpsMonitor? _fps;
     // True while the UAC prompt is open.
     private bool _fpsPermissionPending;
@@ -83,7 +81,19 @@ public partial class App : Application
     private static string ExecutablePath => Environment.ProcessPath
         ?? throw new InvalidOperationException("The executable path is not available.");
 
-    /// <summary>Starts the app: settings, widget, tray icon and background loops.</summary>
+    WidgetPosition? IWidgetHost.Position =>
+        _window?.PixelPosition is Interop.User32.Point position ? new WidgetPosition(position.X, position.Y) : null;
+
+    string? IWidgetHost.CurrentMonitor => _window?.CurrentMonitor;
+
+    // Read from the registry, not from the settings file, so it stays right when the user removes the entry by hand.
+    bool IWidgetHost.StartsWithSystem
+    {
+        get => StartupRegistration.IsEnabled();
+        set => SetStartWithWindows(value);
+    }
+
+    /// <summary>Starts the app: settings, widget, tray icon, and the controller that runs them.</summary>
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -126,14 +136,16 @@ public partial class App : Application
         _monitor = new HardwareMonitor(_settings.NetworkSession);
         _http = CreateHttpClient();
         _speedTest = new SpeedTestViewModel(new CloudflareSpeedTest(_http), _settings.LastSpeedTest);
-        _speedTest.Completed += (_, result) => OnSpeedTestCompleted(result);
+        _speedTest.Completed += (_, _) => OnSpeedTestCompleted();
         _speedTest.Failed += (_, message) => OnSpeedTestFailed(message);
         _speedTest.RunCommand.PropertyChanged += OnSpeedTestCommandPropertyChanged;
-        _viewModel = new MainViewModel(CurrentSettings(), _speedTest) { Layout = _settings.Layout };
+        WidgetController controller = _controller = new WidgetController(this, _monitor, _settingsStore, _settings, _speedTest);
+        controller.Sampled += (_, snapshot) => OnSampled(snapshot);
+        controller.SettingsApplied += (_, change) => OnSettingsApplied(change);
 
         _window = new MainWindow
         {
-            DataContext = _viewModel,
+            DataContext = controller.ViewModel,
             IsPositionLocked = _settings.PositionLocked,
             SnapToEdges = _settings.SnapToEdges,
             ScalePercent = ResizeRule.ClampPercent(_settings.Appearance.Scale),
@@ -141,37 +153,30 @@ public partial class App : Application
         _window.RestorePosition(_settings.WindowX, _settings.WindowY, _settings.WindowLeft, _settings.WindowTop);
         _window.ApplyMode(_settings.Mode);
         _window.ApplyClickThrough(_settings.ClickThrough, _settings.InteractionKey);
-        _window.DragCompleted += (_, _) => AfterWindowMoved();
-        _window.LayoutCycleRequested += (_, _) => ChangeLayout(NextLayout(_settings.Layout));
-        _window.ScaleDragged += (_, percent) => _viewModel?.ApplyScale(percent);
-        _window.ScaleCompleted += (_, percent) => ChangeScale(percent);
+        _window.DragCompleted += (_, _) => controller.AfterWidgetMoved();
+        _window.LayoutCycleRequested += (_, _) => controller.CycleLayout();
+        _window.ScaleDragged += (_, percent) => controller.PreviewScale(percent);
+        _window.ScaleCompleted += (_, percent) => controller.ChangeScale(percent);
         MainWindow = _window;
         _window.Show();
 
         _trayIcon = new TrayIcon(IconResource);
         _trayIcon.ToggleVisibilityRequested += (_, _) => ToggleWindowVisibility();
-        _trayIcon.ModeSelected += (_, mode) => ChangeMode(mode);
-        _trayIcon.LayoutSelected += (_, layout) => ChangeLayout(layout);
-        _trayIcon.SnapToEdgesToggled += (_, enabled) => ChangeSnapToEdges(enabled);
-        _trayIcon.LockPositionToggled += (_, locked) => ChangePositionLock(locked);
-        _trayIcon.ClickThroughToggled += (_, enabled) => ChangeClickThrough(enabled);
+        _trayIcon.ModeSelected += (_, mode) => controller.ChangeMode(mode);
+        _trayIcon.LayoutSelected += (_, layout) => controller.ChangeLayout(layout);
+        _trayIcon.SnapToEdgesToggled += (_, enabled) => controller.ChangeSnapToEdges(enabled);
+        _trayIcon.LockPositionToggled += (_, locked) => controller.ChangePositionLock(locked);
+        _trayIcon.ClickThroughToggled += (_, enabled) => controller.ChangeClickThrough(enabled);
         _trayIcon.SettingsRequested += (_, _) => OpenSettingsWindow();
         _trayIcon.AboutRequested += (_, _) => OpenAboutWindow();
         _trayIcon.NetworkDevicesRequested += (_, _) => OpenNetworkDevicesWindow();
         _trayIcon.SpeedTestRequested += (_, _) => StartSpeedTest();
-        _trayIcon.ResetNetworkRequested += (_, _) => ResetNetworkSession();
+        _trayIcon.ResetNetworkRequested += (_, _) => controller.ResetNetworkSession();
         _trayIcon.ExitRequested += (_, _) => RequestExit();
-        RefreshTrayMenu();
         ApplyTrayTheme();
-        _trayIcon.SetTooltip(_viewModel.TrayText);
-        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
 
         _singleInstance.ListenForShowRequests(() => Dispatcher.InvokeAsync(ShowWindow));
-
-        _autoSaveTimer = new DispatcherTimer { Interval = AutoSaveInterval };
-        _autoSaveTimer.Tick += (_, _) => SaveSettings();
-        _autoSaveTimer.Start();
 
         // The file is busy: runs with defaults and relaunches once it can be read.
         if (_settingsStore.Access == SettingsAccess.FileInUse)
@@ -184,8 +189,7 @@ public partial class App : Application
             EnableFps();
         }
 
-        RunSamplingLoop(_monitor, _viewModel, _shutdown.Token);
-        RunPingLoop(_viewModel, _shutdown.Token);
+        controller.Start();
 
         if (_settingsStore.Access == SettingsAccess.FolderNotWritable)
         {
@@ -193,21 +197,58 @@ public partial class App : Application
         }
     }
 
+    void IWidgetHost.ApplyMode(WidgetMode mode) => _window?.ApplyMode(mode);
+
+    void IWidgetHost.ApplyClickThrough(bool enabled, InteractionKey key) => _window?.ApplyClickThrough(enabled, key);
+
+    void IWidgetHost.ApplyPositionLock(bool locked)
+    {
+        if (_window is not null)
+        {
+            _window.IsPositionLocked = locked;
+        }
+    }
+
+    void IWidgetHost.ApplySnapToEdges(bool enabled)
+    {
+        if (_window is not null)
+        {
+            _window.SnapToEdges = enabled;
+        }
+    }
+
+    void IWidgetHost.ApplyScale(int percent)
+    {
+        if (_window is not null)
+        {
+            _window.ScalePercent = percent;
+        }
+    }
+
+    void IWidgetHost.MoveToMonitor(string monitor) => _window?.MoveToMonitor(monitor);
+
+    void IWidgetHost.ApplyTheme(AppTheme theme)
+    {
+        WindowTheme.ApplyAll(theme);
+        ApplyTrayTheme();
+    }
+
+    void IWidgetHost.RefreshTray(AppSettings settings) => _trayIcon?.UpdateMenu(settings);
+
+    void IWidgetHost.SetTrayTooltip(string text) => _trayIcon?.SetTooltip(text);
+
     /// <summary>Stops the loops, saves the settings, releases resources and relaunches if requested.</summary>
     protected override void OnExit(ExitEventArgs e)
     {
-        _speedTest?.RunCancelCommand.Execute(null);
-        _shutdown.Cancel();
-        _autoSaveTimer?.Stop();
         _settingsRetryTimer?.Stop();
-        SaveSettings(ExitSavePatience);
+        _controller?.Stop(ExitSavePatience);
         SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
         _trayIcon?.Dispose();
         _fps?.Dispose();
+        _controller?.Dispose();
         _monitor?.Dispose();
         _http?.Dispose();
         _singleInstance?.Dispose();
-        _shutdown.Dispose();
 
         // Runs after the single-instance lock is released, so the new process can take it.
         if (_relaunchElevated)
@@ -270,14 +311,6 @@ public partial class App : Application
         return http;
     }
 
-    // Double-click order: full → compact horizontal → compact vertical.
-    private static ViewLayout NextLayout(ViewLayout current) => current switch
-    {
-        ViewLayout.Full => ViewLayout.CompactHorizontal,
-        ViewLayout.CompactHorizontal => ViewLayout.CompactVertical,
-        _ => ViewLayout.Full,
-    };
-
     private void ToggleWindowVisibility()
     {
         if (_window is null)
@@ -319,99 +352,6 @@ public partial class App : Application
         }
     }
 
-    // Saves the new position and updates the monitor box in the settings window.
-    private void AfterWindowMoved()
-    {
-        SaveSettings();
-        _settingsViewModel?.SyncGeneral(CurrentGeneral());
-    }
-
-    // After a change from the tray menu: refreshes the menu and the settings window, then saves.
-    private void AfterGeneralChange()
-    {
-        RefreshTrayMenu();
-        _settingsViewModel?.SyncGeneral(CurrentGeneral());
-        SaveSettings();
-    }
-
-    // Change* methods come from the tray menu; Set* methods only apply the value.
-    private void ChangeMode(WidgetMode mode)
-    {
-        SetMode(mode);
-        AfterGeneralChange();
-    }
-
-    private void SetMode(WidgetMode mode)
-    {
-        _settings.Mode = mode;
-        _window?.ApplyMode(mode);
-    }
-
-    private void ChangeLayout(ViewLayout layout)
-    {
-        _settings.Layout = layout;
-
-        if (_viewModel is not null)
-        {
-            _viewModel.Layout = layout;
-        }
-
-        RefreshTrayMenu();
-        SaveSettings();
-    }
-
-    private void ChangeSnapToEdges(bool enabled)
-    {
-        SetSnapToEdges(enabled);
-        AfterGeneralChange();
-    }
-
-    private void SetSnapToEdges(bool enabled)
-    {
-        _settings.SnapToEdges = enabled;
-
-        if (_window is not null)
-        {
-            _window.SnapToEdges = enabled;
-        }
-    }
-
-    private void ChangePositionLock(bool locked)
-    {
-        SetPositionLock(locked);
-        AfterGeneralChange();
-    }
-
-    private void SetPositionLock(bool locked)
-    {
-        _settings.PositionLocked = locked;
-
-        if (_window is not null)
-        {
-            _window.IsPositionLocked = locked;
-        }
-    }
-
-    private void ChangeClickThrough(bool enabled)
-    {
-        SetClickThrough(enabled, _settings.InteractionKey);
-        AfterGeneralChange();
-    }
-
-    private void SetClickThrough(bool enabled, InteractionKey interactionKey)
-    {
-        _settings.ClickThrough = enabled;
-        _settings.InteractionKey = interactionKey;
-        _window?.ApplyClickThrough(enabled, interactionKey);
-    }
-
-    private void ChangeScale(int percent)
-    {
-        _settings.Appearance = _settings.Appearance with { Scale = percent };
-        _settingsViewModel?.SyncScale(percent);
-        SaveSettings();
-    }
-
     private static void SetStartWithWindows(bool enabled)
     {
         if (enabled == StartupRegistration.IsEnabled())
@@ -438,7 +378,7 @@ public partial class App : Application
             return;
         }
 
-        if (_openingSettings || _viewModel is null || _speedTest is null)
+        if (_openingSettings || _controller is null)
         {
             return;
         }
@@ -455,19 +395,16 @@ public partial class App : Application
             _openingSettings = false;
         }
 
-        if (_settingsWindow is not null || _viewModel is null || _speedTest is null)
+        if (_settingsWindow is not null || _controller is null)
         {
             return;
         }
 
-        var settingsViewModel = new SettingsViewModel(CurrentSettings(), _viewModel.AvailableDisks, _viewModel.AvailableGpus, _viewModel.HasBattery, ListMonitors(), networkDevices, _speedTest);
-        _settingsViewModel = settingsViewModel;
-        settingsViewModel.Applied += (_, saved) => ApplySavedSettings(saved);
+        WidgetController controller = _controller;
+        SettingsViewModel settingsViewModel = controller.OpenSettings(ListMonitors(), networkDevices);
         settingsViewModel.AppearanceEditRequested += (_, group) => EditAppearance(group);
-        settingsViewModel.AppearancePreviewed += (_, preview) => PreviewAppearance(preview);
         settingsViewModel.RemoveOtherProfilesRequested += (_, _) => RemoveOtherProfiles();
         settingsViewModel.RemoveFromWindowsRequested += (_, _) => RemoveFromWindows();
-        settingsViewModel.HasOtherProfiles = _settingsStore?.ListOtherProfiles().Count > 0;
 
         var settingsWindow = new SettingsWindow(_settings.Theme) { DataContext = settingsViewModel };
         _settingsWindow = settingsWindow;
@@ -482,19 +419,18 @@ public partial class App : Application
             settingsWindow.Height = height;
         }
 
+        // RestoreBounds keeps the normal size even when the window is maximized.
         settingsWindow.Closing += (_, e) =>
         {
-            if (!e.Cancel)
+            if (!e.Cancel && !settingsWindow.RestoreBounds.IsEmpty)
             {
-                RememberSettingsSize(settingsWindow.RestoreBounds);
+                controller.RememberSettingsSize(settingsWindow.RestoreBounds.Width, settingsWindow.RestoreBounds.Height);
             }
         };
         _settingsWindow.Closed += (_, _) =>
         {
-            settingsViewModel.Dispose();
-            _settingsViewModel = null;
             _settingsWindow = null;
-            EndAppearancePreview();
+            controller.CloseSettings();
         };
         _settingsWindow.Show();
         _settingsWindow.Activate();
@@ -503,68 +439,25 @@ public partial class App : Application
     // Opens the editor as a dialog; afterwards the widget shows what the settings window still has pending.
     private void EditAppearance(AppearanceGroup group)
     {
-        if (_settingsWindow is null || _settingsViewModel is null)
+        if (_settingsWindow is null || _controller?.SettingsViewModel is not SettingsViewModel settingsViewModel)
         {
             return;
         }
 
-        SettingsViewModel settingsViewModel = _settingsViewModel;
+        WidgetController controller = _controller;
         AppearancePreview shown = settingsViewModel.ShownAppearance;
         var editor = new AppearanceEditorViewModel(group, shown.Appearance, shown.Colors);
         var window = new AppearanceEditorWindow(_settings.Theme) { DataContext = editor, Owner = _settingsWindow };
 
-        editor.Previewed += (_, preview) => PreviewAppearance(preview);
+        editor.Previewed += (_, preview) => controller.PreviewAppearance(preview);
         editor.Applied += (_, preview) =>
         {
-            CommitAppearance(preview);
+            controller.CommitAppearance(preview);
             window.Close();
         };
 
         window.ShowDialog();
-        ShowPendingAppearance(settingsViewModel);
-    }
-
-    // Keeps previewing changes not applied yet, or goes back to the saved look.
-    private void ShowPendingAppearance(SettingsViewModel? settingsViewModel)
-    {
-        if (settingsViewModel?.PendingAppearance is AppearancePreview pending)
-        {
-            PreviewAppearance(pending);
-        }
-        else
-        {
-            EndAppearancePreview();
-        }
-    }
-
-    private void PreviewAppearance(AppearancePreview preview)
-    {
-        _viewModel?.PreviewAppearance(preview.Appearance, preview.Colors);
-
-        if (_window is not null)
-        {
-            _window.ScalePercent = ResizeRule.ClampPercent(preview.Appearance.Scale);
-        }
-    }
-
-    // "Apply" in the editor saves right away.
-    private void CommitAppearance(AppearancePreview preview)
-    {
-        _settings.Appearance = preview.Appearance;
-        _settings.Colors = preview.Colors;
-        _settingsViewModel?.SyncAppearance(preview.Appearance, preview.Colors);
-        SaveSettings();
-    }
-
-    // Back to the saved appearance.
-    private void EndAppearancePreview()
-    {
-        _viewModel?.UpdateSettings(CurrentSettings());
-
-        if (_window is not null)
-        {
-            _window.ScalePercent = ResizeRule.ClampPercent(_settings.Appearance.Scale);
-        }
+        controller.ShowPendingAppearance();
     }
 
     // The list reloads whenever Windows reports an address or connectivity change.
@@ -683,54 +576,6 @@ public partial class App : Application
         }
     }
 
-    // RestoreBounds keeps the normal size even when the window is maximized.
-    private void RememberSettingsSize(Rect bounds)
-    {
-        if (bounds.IsEmpty)
-        {
-            return;
-        }
-
-        _settings.SettingsWidth = bounds.Width;
-        _settings.SettingsHeight = bounds.Height;
-        SaveSettings();
-    }
-
-    // Called by "Apply" in the settings window.
-    private void ApplySavedSettings(SavedSettings saved)
-    {
-        bool fpsWasShown = _settings.Display.ShowFps;
-        _settings.Display = saved.Display;
-        _settings.Colors = saved.Colors;
-        _settings.Network = saved.Network;
-        _settings.Appearance = saved.Appearance;
-        ApplyGeneral(saved.General);
-        _viewModel?.UpdateSettings(saved);
-        _networkDevicesViewModel?.UpdateSettings(saved.Network);
-
-        if (_window is not null)
-        {
-            _window.ScalePercent = ResizeRule.ClampPercent(saved.Appearance.Scale);
-        }
-
-        RefreshTrayMenu();
-        ShowPendingAppearance(_settingsViewModel);
-
-        if (saved.Display.ShowFps != fpsWasShown)
-        {
-            if (saved.Display.ShowFps)
-            {
-                EnableFps();
-            }
-            else
-            {
-                DisableFps();
-            }
-        }
-
-        SaveSettings();
-    }
-
     // True when the scheduled task starts this same .exe with this same settings file.
     private bool CanRelaunchElevated() =>
         _settings.Display.ShowFps && !Elevation.IsElevated && _settingsStore is not null && ElevatedTask.PointsTo(ExecutablePath, _settingsStore.FilePath);
@@ -776,7 +621,7 @@ public partial class App : Application
     {
         _fps?.Dispose();
         _fps = null;
-        _viewModel?.ApplyFps(null);
+        _controller?.ViewModel.ApplyFps(null);
 
         if (_settingsStore is not null && ElevatedTask.PointsTo(ExecutablePath, _settingsStore.FilePath))
         {
@@ -855,69 +700,18 @@ public partial class App : Application
         if (_settingsWindow is not null)
         {
             _relaunchElevated = false;
-            _settingsViewModel?.ShowFpsNotice(nameof(Strings.Fps_RestartPending));
+            _controller?.SettingsViewModel?.ShowFpsNotice(nameof(Strings.Fps_RestartPending));
         }
     }
 
-    // Turns FPS off and explains why.
+    // Turns FPS off and explains why: in the settings window if it's open, otherwise in a notification.
     private void RejectFps(string noticeKey)
     {
-        _settings.Display = _settings.Display with { ShowFps = false };
-        _viewModel?.UpdateSettings(CurrentSettings());
-        ShowPendingAppearance(_settingsViewModel);
-
-        if (_settingsViewModel is not null)
-        {
-            _settingsViewModel.RejectFps(noticeKey);
-        }
-        else
+        if (_controller is not null && !_controller.RejectFps(noticeKey))
         {
             _trayIcon?.ShowNotification(Strings.Metric_Fps, Localizer.Instance[noticeKey], isError: true);
         }
-
-        SaveSettings();
     }
-
-    // Applies the General tab.
-    private void ApplyGeneral(GeneralSettings general)
-    {
-        _settings.Language = general.Language;
-        Localizer.Instance.SetLanguage(general.Language);
-        _settings.Theme = general.Theme;
-        WindowTheme.ApplyAll(general.Theme);
-        ApplyTrayTheme();
-
-        if (general.Mode != _settings.Mode)
-        {
-            SetMode(general.Mode);
-        }
-
-        SetSnapToEdges(general.SnapToEdges);
-        SetPositionLock(general.PositionLocked);
-        SetClickThrough(general.ClickThrough, general.InteractionKey);
-        SetStartWithWindows(general.StartWithWindows);
-
-        if (general.Monitor is string monitor)
-        {
-            _window?.MoveToMonitor(monitor);
-        }
-    }
-
-    private SavedSettings CurrentSettings() => new(_settings.Display, _settings.Colors, _settings.Network, _settings.Appearance, CurrentGeneral());
-
-    // "Start with Windows" is read from the registry, not from the settings file.
-    private GeneralSettings CurrentGeneral() => new()
-    {
-        Language = _settings.Language,
-        Theme = _settings.Theme,
-        Mode = _settings.Mode,
-        SnapToEdges = _settings.SnapToEdges,
-        PositionLocked = _settings.PositionLocked,
-        ClickThrough = _settings.ClickThrough,
-        InteractionKey = _settings.InteractionKey,
-        StartWithWindows = StartupRegistration.IsEnabled(),
-        Monitor = _window?.CurrentMonitor,
-    };
 
     private static List<DisplayMonitor> ListMonitors() =>
         DisplayMonitor.ByPosition(Forms.Screen.AllScreens.Select(screen => new ScreenInfo(
@@ -943,15 +737,6 @@ public partial class App : Application
         else if (_speedTest.RunCommand.CanExecute(null))
         {
             _speedTest.RunCommand.Execute(null);
-        }
-    }
-
-    // Keeps the tray tooltip in sync.
-    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(MainViewModel.TrayText) && _viewModel is not null)
-        {
-            _trayIcon?.SetTooltip(_viewModel.TrayText);
         }
     }
 
@@ -985,12 +770,9 @@ public partial class App : Application
         window.Activate();
     }
 
-    // The result is saved; a notification shows only when the speed test window was closed and can't show it.
-    private void OnSpeedTestCompleted(SpeedTestResult result)
+    // The controller saves the result; a notification shows only when the speed test window was closed and can't show it.
+    private void OnSpeedTestCompleted()
     {
-        _settings.LastSpeedTest = result;
-        SaveSettings();
-
         if (_speedTestWindow is null && _speedTest is not null)
         {
             _trayIcon?.ShowNotification(Strings.SpeedTest_Title, $"{_speedTest.ResultText}\n{_speedTest.LatencyText}", isError: false);
@@ -1003,12 +785,6 @@ public partial class App : Application
         {
             _trayIcon?.ShowNotification(Strings.SpeedTest_Title, message, isError: true);
         }
-    }
-
-    private void ResetNetworkSession()
-    {
-        _monitor?.ResetNetworkSession(_settings.Network.DefaultDevice?.Id);
-        SaveSettings();
     }
 
     private void ApplyTrayTheme() =>
@@ -1027,46 +803,15 @@ public partial class App : Application
         }
     }
 
-    private void RefreshTrayMenu() =>
-        _trayIcon?.UpdateMenu(_settings);
-
-    private void SaveSettings() => SaveSettings(TimeSpan.Zero);
-
-    // Saves the live window position and network totals together with the settings.
-    private void SaveSettings(TimeSpan patience)
-    {
-        if (_settingsStore is null || _window is null || _monitor is null)
-        {
-            return;
-        }
-
-        CaptureLiveState(_window, _monitor);
-        _settingsStore.Save(_settings, patience);
-    }
-
-    // The position is saved in pixels, so the old DIP fields are cleared.
-    private void CaptureLiveState(MainWindow window, HardwareMonitor monitor)
-    {
-        if (window.PixelPosition is Interop.User32.Point position)
-        {
-            _settings.WindowX = position.X;
-            _settings.WindowY = position.Y;
-            _settings.WindowLeft = null;
-            _settings.WindowTop = null;
-        }
-
-        _settings.NetworkSession = monitor.ExportNetworkSession();
-    }
-
     // Lists the other profiles and deletes them after confirmation.
     private void RemoveOtherProfiles()
     {
-        if (_settingsStore is null || _window is null || _monitor is null || _settingsViewModel is null)
+        if (_controller?.SettingsViewModel is not SettingsViewModel settingsViewModel)
         {
             return;
         }
 
-        IReadOnlyList<StoredProfile> others = _settingsStore.ListOtherProfiles();
+        IReadOnlyList<StoredProfile> others = _controller.OtherProfiles();
 
         if (others.Count > 0)
         {
@@ -1079,21 +824,19 @@ public partial class App : Application
                 return;
             }
 
-            CaptureLiveState(_window, _monitor);
-
-            if (!_settingsStore.RemoveOtherProfiles(_settings))
+            if (!_controller.RemoveOtherProfiles())
             {
                 MessageWindow.Show(_settingsWindow!, Strings.Settings_Title, Strings.RemoveProfiles_Failed, MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 
-        _settingsViewModel.HasOtherProfiles = _settingsStore.ListOtherProfiles().Count > 0;
+        settingsViewModel.HasOtherProfiles = _controller.OtherProfiles().Count > 0;
     }
 
     // Removes what the app registered in Windows: the startup entry and the FPS task.
     private void RemoveFromWindows()
     {
-        if (_settingsWindow is null || _settingsViewModel is null)
+        if (_settingsWindow is null || _controller is null)
         {
             return;
         }
@@ -1118,18 +861,16 @@ public partial class App : Application
         }
 
         SetStartWithWindows(false);
-        _settingsViewModel.SyncGeneral(CurrentGeneral());
+        _controller.SyncSettingsGeneral();
 
         if (_settings.Display.ShowFps)
         {
-            _settings.Display = _settings.Display with { ShowFps = false };
+            _controller.ClearFps();
             DisableFps();
-            _viewModel?.UpdateSettings(CurrentSettings());
-            _settingsViewModel.SyncFpsOff();
         }
 
         bool removed = !ElevatedTask.Exists() || ElevatedTask.Delete();
-        SaveSettings();
+        _controller.Save();
         MessageWindow.Show(
             _settingsWindow,
             Strings.Settings_Title,
@@ -1138,52 +879,30 @@ public partial class App : Application
             removed ? MessageBoxImage.Information : MessageBoxImage.Warning);
     }
 
-    // Samples once per second on a background thread, then updates the UI on the UI thread.
-    private async void RunSamplingLoop(HardwareMonitor monitor, MainViewModel viewModel, CancellationToken cancellationToken)
+    // FPS and the network devices window follow each reading; the controller has already updated the widget.
+    private void OnSampled(HardwareSnapshot snapshot)
     {
-        using var timer = new PeriodicTimer(SampleInterval);
-
-        try
-        {
-            while (await timer.WaitForNextTickAsync(cancellationToken))
-            {
-                HardwareSnapshot snapshot = await Task.Run(() => monitor.Sample(), cancellationToken);
-                viewModel.Apply(snapshot);
-                UpdateNetworkDevices(snapshot.Network);
-                viewModel.ApplyFps(_fps?.Sample());
-            }
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-        }
+        UpdateNetworkDevices(snapshot.Network);
+        _controller?.ViewModel.ApplyFps(_fps?.Sample());
     }
 
-    // Pings right away and then every 5 seconds; a result is dropped if the host changed meanwhile.
-    private async void RunPingLoop(MainViewModel viewModel, CancellationToken cancellationToken)
+    // What "Apply" changed that only Windows handles: the devices window and turning FPS on or off.
+    private void OnSettingsApplied(SettingsChange change)
     {
-        using var timer = new PeriodicTimer(PingInterval);
+        _networkDevicesViewModel?.UpdateSettings(change.After.Network);
 
-        try
+        if (change.After.Display.ShowFps == change.Before.Display.ShowFps)
         {
-            do
-            {
-                if (!_settings.Network.PingEnabled)
-                {
-                    continue;
-                }
-
-                string host = _settings.Network.PingHost;
-                long? roundTrip = await LatencyProbe.PingAsync(host, PingTimeout, cancellationToken);
-
-                if (_settings.Network.PingEnabled && host == _settings.Network.PingHost)
-                {
-                    viewModel.ApplyPing(roundTrip);
-                }
-            }
-            while (await timer.WaitForNextTickAsync(cancellationToken));
+            return;
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+
+        if (change.After.Display.ShowFps)
         {
+            EnableFps();
+        }
+        else
+        {
+            DisableFps();
         }
     }
 
