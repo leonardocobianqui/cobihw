@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Tests for the shared app logic (WidgetController). No UI framework and no OS calls, so CI runs them on Windows
+         and on Linux. xUnit v3 test projects are executables; dotnet test runs them through Microsoft Testing Platform. -->
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.2" />
+    <!-- FakeTimeProvider: moves the clock by hand, so the 1-second, 5-second and 1-minute loops run instantly. -->
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="10.8.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\CobiHw.Core\CobiHw.Core.csproj" />
+    <ProjectReference Include="..\..\src\CobiHw.Presentation\CobiHw.Presentation.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

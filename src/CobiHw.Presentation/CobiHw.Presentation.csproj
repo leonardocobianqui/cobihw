@@ -32,8 +32,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Lets the test project reach internal types without making them public. -->
+    <!-- Lets the test projects reach internal types without making them public. -->
     <InternalsVisibleTo Include="CobiHw.Tests" />
+    <InternalsVisibleTo Include="CobiHw.Presentation.Tests" />
   </ItemGroup>
 
 </Project>

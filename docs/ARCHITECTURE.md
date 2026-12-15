@@ -9,21 +9,29 @@ An overview of how cobihw is put together: the projects, where each reading come
 | `src/CobiHw.Core` | Class library (`net10.0`) | What every platform shares: the snapshot types, network session, speed test, ping and public IP. No OS calls. |
 | `src/CobiHw.Core.Windows` | Class library (`net10.0-windows`) | Windows hardware readers: P/Invoke, PDH, WMI and ETW. |
 | `src/CobiHw.Core.Linux` | Class library (`net10.0`) | Linux hardware readers: /proc and /sys only, no native libraries. |
-| `src/CobiHw.Presentation` | Class library (`net10.0`) | What every UI shares: view models (CommunityToolkit.Mvvm), settings and their file store, translations, text formatting and the widget's position and resize rules. No UI framework and no OS calls. |
-| `src/CobiHw.App` | WPF app (`cobihw.exe`) | Windows UI: widget, tray icon, windows, themes, and the Windows-only parts (startup entry, elevation, scheduled task). |
+| `src/CobiHw.Presentation` | Class library (`net10.0`) | What every UI shares: `WidgetController` (the app's logic), view models (CommunityToolkit.Mvvm), settings and their file store, translations, text formatting and the widget's position and resize rules. No UI framework and no OS calls. |
+| `src/CobiHw.App` | WPF app (`cobihw.exe`) | Windows UI: widget, tray icon, windows, themes, and the Windows-only parts (startup entry, elevation, scheduled task, FPS). |
 | `src/CobiHw.App.Linux` | Avalonia app (`cobihw`) | Linux UI: widget and tray icon, plus the X11 calls Avalonia lacks (keep below, lower, click-through). |
 | `src/CobiHw.ConsoleTest` | Console app | Dumps one set of Core readings, handy for comparing against Task Manager. |
 | `tests/CobiHw.Tests` | xUnit v3 | Covers the Windows projects and Presentation; internals are exposed through `InternalsVisibleTo`. |
 | `tests/CobiHw.Core.Tests` | xUnit v3 | Covers Core and Core.Linux. No Windows dependency, so it runs on Linux too. |
+| `tests/CobiHw.Presentation.Tests` | xUnit v3 | Covers `WidgetController` against a fake host, monitor and clock. Runs on Linux too. |
 
 Dependencies point one way: App → Presentation and Core.Windows; App.Linux → Presentation and Core.Linux; all of them → Core. Each platform implements `IHardwareMonitor`. Code that calls an OS API or a UI framework never goes in Core or Presentation, which is what lets both apps share them.
 
+## App logic
+
+Both apps hand their work to `WidgetController`: it owns the settings and their saving, the view model the widget binds to, the loops below, and every change the tray menu, the widget and the settings window ask for. Each app implements `IWidgetHost`, the small interface through which the controller reaches the window, the tray, the theme and the startup entry. What's left in the apps is what only their platform has: creating windows and dialogs, and on Windows FPS, elevation, the startup entry and network change notifications. The controller reports each reading (`Sampled`) and each "Apply" (`SettingsApplied`) so the app can add those.
+
 ## Sampling
 
-`App` runs two background loops:
+`WidgetController` runs three loops on `PeriodicTimer`s. They start and resume on the UI thread (WPF and Avalonia both install a synchronization context), so the view models are only touched there:
 
-1. **Hardware, every second.** `HardwareMonitor.Sample()` runs on the thread pool and returns a `HardwareSnapshot`; `MainViewModel.Apply()` formats it on the UI thread. The same tick feeds the network devices window and the FPS reading.
+1. **Hardware, every second.** `IHardwareMonitor.Sample()` runs on the thread pool and returns a `HardwareSnapshot`; `MainViewModel.Apply()` formats it on the UI thread. On Windows, the same tick feeds the network devices window and the FPS reading.
 2. **Ping, every 5 seconds**, only when enabled. Results for a host that changed in the meantime are discarded.
+3. **Save, every minute**, so the position and network totals survive the app being killed.
+
+The timers take a `TimeProvider`, which is how the tests run them without waiting.
 
 `HardwareMonitor` primes itself with one sample on construction, so the first snapshot already has rates.
 
@@ -195,6 +203,8 @@ src/CobiHw.App.Linux/
 tests/CobiHw.Core.Tests/
   Core/, Linux/ Tests by project
   Support/      Fake /proc and /sys
+tests/CobiHw.Presentation.Tests/
+  Fakes/        Host, hardware monitor and settings folder
 tests/CobiHw.Tests/
   Core/, Core.Windows/, App/
                 Tests by project
