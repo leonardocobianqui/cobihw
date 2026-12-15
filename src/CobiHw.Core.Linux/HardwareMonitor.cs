@@ -6,7 +6,7 @@ namespace CobiHw.Core.Linux;
 /// <summary>
 /// Linux implementation of <see cref="IHardwareMonitor"/>: reads /proc and /sys and returns one <see cref="HardwareSnapshot"/> per call.
 /// </summary>
-/// <remarks>Thread-safe: sampling, session reset and export are serialized by a lock.</remarks>
+/// <remarks>Thread-safe: sampling, session reset, export and handing over the usage are serialized by a lock.</remarks>
 public sealed class HardwareMonitor : IHardwareMonitor
 {
     private readonly Lock _lock = new();
@@ -65,11 +65,20 @@ public sealed class HardwareMonitor : IHardwareMonitor
     }
 
     /// <inheritdoc/>
-    public NetworkSessionState ExportNetworkSession()
+    public NetworkUsage TakeNetworkUsage()
     {
         lock (_lock)
         {
-            return _network.ExportSession();
+            return _network.TakeUsage();
+        }
+    }
+
+    /// <inheritdoc/>
+    public NetworkCheckpoint CheckpointNetwork()
+    {
+        lock (_lock)
+        {
+            return new NetworkCheckpoint(_network.ExportSession(), _network.TakeUsage());
         }
     }
 

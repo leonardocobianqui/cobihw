@@ -5,7 +5,7 @@ namespace CobiHw.Core.Windows;
 /// <summary>
 /// Windows implementation of <see cref="IHardwareMonitor"/>: owns the readers and returns one <see cref="HardwareSnapshot"/> per call.
 /// </summary>
-/// <remarks>Thread-safe: sampling, session reset and export are serialized by a lock.</remarks>
+/// <remarks>Thread-safe: sampling, session reset, export and handing over the usage are serialized by a lock.</remarks>
 public sealed class HardwareMonitor : IHardwareMonitor
 {
     private readonly Lock _lock = new();
@@ -55,12 +55,21 @@ public sealed class HardwareMonitor : IHardwareMonitor
         }
     }
 
-    /// <summary>Copy of the network session to save on exit.</summary>
-    public NetworkSessionState ExportNetworkSession()
+    /// <inheritdoc/>
+    public NetworkUsage TakeNetworkUsage()
     {
         lock (_lock)
         {
-            return _network.ExportSession();
+            return _network.TakeUsage();
+        }
+    }
+
+    /// <inheritdoc/>
+    public NetworkCheckpoint CheckpointNetwork()
+    {
+        lock (_lock)
+        {
+            return new NetworkCheckpoint(_network.ExportSession(), _network.TakeUsage());
         }
     }
 

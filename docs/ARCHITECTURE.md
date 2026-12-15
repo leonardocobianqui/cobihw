@@ -27,9 +27,9 @@ Both apps hand their work to `WidgetController`: it owns the settings and their 
 
 `WidgetController` runs three loops on `PeriodicTimer`s. They start and resume on the UI thread (WPF and Avalonia both install a synchronization context), so the view models are only touched there:
 
-1. **Hardware, every second.** `IHardwareMonitor.Sample()` runs on the thread pool and returns a `HardwareSnapshot`; `MainViewModel.Apply()` formats it on the UI thread. On Windows, the same tick feeds the network devices window and the FPS reading.
+1. **Hardware, every second.** `IHardwareMonitor.Sample()` runs on the thread pool and returns a `HardwareSnapshot`; `MainViewModel.Apply()` formats it on the UI thread, and the network usage goes to the history. On Windows, the same tick feeds the network devices window and the FPS reading.
 2. **Ping, every 5 seconds**, only when enabled. Results for a host that changed in the meantime are discarded.
-3. **Save, every minute**, so the position and network totals survive the app being killed.
+3. **Save, every minute**, so the position, network totals and usage history survive the app being killed.
 
 The timers take a `TimeProvider`, which is how the tests run them without waiting.
 
@@ -101,6 +101,18 @@ The task is bound to the executable path and settings file and is re-registered 
 - **Migration:** files from older versions are upgraded on load.
 
 Settings are also flushed every minute and on exit, skipping unchanged state.
+
+`ProfileFile` holds what's common to every file with profiles: the format, the lock, the atomic replace and setting aside a corrupt file. `SettingsStore` and `HistoryStore` add only their content.
+
+## Network usage history
+
+`NetworkHistory` keeps bytes received and sent per local day, for the widget total and for each device; weeks (ISO, Monday to Sunday), months and years are sums of days. The total is stored on its own rather than summed from the devices, so it counts exactly what the widget counts: physical adapters, without the VPN traffic that also goes through them.
+
+- **Source:** `NetworkTraffic` keeps every byte it adds to the session until `TakeNetworkUsage()` hands it over. That includes the first sample, taken when the monitor is created, which covers the time the app was closed: within the same boot, since the counters saved last; after a reboot, since the interfaces came up. A session reset doesn't touch it.
+- **Days:** usage goes to the day of the local clock when it's handed over, every second, so only the bytes from while the app was closed land on a later day.
+- **Consistency:** on save, `CheckpointNetwork()` returns the session and the usage up to it under the monitor's lock, and the history is written only after the settings. A crash can lose the last minute, but never counts the same bytes twice.
+- **File:** `cobihw.history.json`, next to the settings, with the same profiles. A file busy at start is read on the next save and added to what was recorded meanwhile. A profile whose history can't be read is copied to `.invalid` before it's overwritten.
+- **Export:** `HistoryExport` writes CSV (one row per day for the total and per device, UTF-8 with BOM, the system's list separator, byte counts as whole numbers) and JSON (the history without the computer and user).
 
 ## Widget window
 
@@ -182,6 +194,7 @@ src/CobiHw.Core.Linux/
   Readers/      CPU, RAM, GPU, disk, network and battery from /proc and /sys
 src/CobiHw.Presentation/
   Settings/     Settings model, file store and the settings view models
+  History/      Network usage history, its file and export
   Devices/      Network devices view models
   About/        About view model and update check
   Tray/         Tray tooltip

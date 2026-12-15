@@ -37,4 +37,7 @@ internal sealed class NetworkReader
 
     /// <summary>Copy of the session state to save on exit.</summary>
     public NetworkSessionState ExportSession() => _traffic.ExportSession();
+
+    /// <summary>Hands over the bytes counted since the last call, for the usage history.</summary>
+    public NetworkUsage TakeUsage() => _traffic.TakeUsage();
 }

@@ -18,12 +18,19 @@ public sealed record InterfaceSample(ulong Key, Guid Id, string Name, bool IsUp,
 /// <remarks>
 /// Speeds come from the byte difference between two samples. Session totals count everything since the session
 /// started and survive app restarts within the same boot, through <see cref="NetworkSessionState"/>.
+/// Every byte added to the session is also kept for the usage history until <see cref="TakeUsage"/> hands it over,
+/// including the traffic of the first sample, which covers the time the app was closed.
 /// </remarks>
 public sealed class NetworkTraffic(NetworkSessionState session)
 {
     // Counters from the previous sample, by interface key, used to compute speeds.
     private Dictionary<ulong, InterfaceCounters> _previousSample = [];
     private long _previousTimestamp;
+
+    // Usage not handed to the history yet. Unlike the session totals, a reset doesn't touch it.
+    private ulong _unrecordedReceived;
+    private ulong _unrecordedSent;
+    private readonly Dictionary<Guid, DeviceUsage> _unrecordedDevices = [];
 
     /// <summary>Speeds and session totals for this sample.</summary>
     /// <param name="interfaces">Every interface read now.</param>
@@ -94,7 +101,22 @@ public sealed class NetworkTraffic(NetworkSessionState session)
     /// <summary>Copy of the session state to save on exit.</summary>
     public NetworkSessionState ExportSession() => session.CopyForSave();
 
-    // Adds the bytes since the last sample to the session totals (widget total and per device).
+    /// <summary>Hands over the bytes counted since the last call and starts counting again from zero.</summary>
+    public NetworkUsage TakeUsage()
+    {
+        if (_unrecordedReceived == 0 && _unrecordedSent == 0 && _unrecordedDevices.Count == 0)
+        {
+            return NetworkUsage.None;
+        }
+
+        var usage = new NetworkUsage(_unrecordedReceived, _unrecordedSent, [.. _unrecordedDevices.Values]);
+        _unrecordedReceived = 0;
+        _unrecordedSent = 0;
+        _unrecordedDevices.Clear();
+        return usage;
+    }
+
+    // Adds the bytes since the last sample to the session totals (widget total and per device) and to the unrecorded usage.
     private DeviceSession Accumulate(InterfaceSample sample, InterfaceCounters counters)
     {
         InterfaceCounters last = session.LastCounters.GetValueOrDefault(sample.Key) ?? new InterfaceCounters(0, 0);
@@ -105,6 +127,18 @@ public sealed class NetworkTraffic(NetworkSessionState session)
         {
             session.ReceivedBytes += received;
             session.SentBytes += sent;
+            _unrecordedReceived += received;
+            _unrecordedSent += sent;
+        }
+
+        if (received != 0 || sent != 0)
+        {
+            DeviceUsage? unrecorded = _unrecordedDevices.GetValueOrDefault(sample.Id);
+            _unrecordedDevices[sample.Id] = new DeviceUsage(
+                sample.Id,
+                sample.Name,
+                (unrecorded?.ReceivedBytes ?? 0) + received,
+                (unrecorded?.SentBytes ?? 0) + sent);
         }
 
         if (!session.Devices.TryGetValue(sample.Id, out DeviceSession? deviceSession))

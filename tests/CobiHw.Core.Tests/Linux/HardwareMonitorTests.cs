@@ -31,9 +31,26 @@ public sealed class HardwareMonitorTests
 
         monitor.ResetNetworkSession(wifi);
         monitor.ResetNetworkSession();
-        NetworkSessionState session = monitor.ExportNetworkSession();
+        NetworkSessionState session = monitor.CheckpointNetwork().Session;
 
         Assert.Equal(0UL, session.ReceivedBytes);
         Assert.Equal(0UL, session.Devices[wifi].ReceivedBytes);
+    }
+
+    [Fact]
+    public void NetworkUsage_TheFirstSampleOfABootIsHandedOver_AndAResetDoesNotErase()
+    {
+        using FakeSystem system = Notebook.Build();
+        using var monitor = new HardwareMonitor(system.Files, null);
+        Guid wifi = InterfaceId.From("wlp2s0");
+
+        monitor.ResetNetworkSession();
+        NetworkCheckpoint checkpoint = monitor.CheckpointNetwork();
+
+        // Fresh boot: the first sample counts everything since the interface came up.
+        Assert.Equal(2325411943UL, checkpoint.Usage.ReceivedBytes);
+        Assert.Equal(2325411943UL, checkpoint.Usage.Devices.Single(device => device.Id == wifi).ReceivedBytes);
+        Assert.Equal(0UL, checkpoint.Session.ReceivedBytes);
+        Assert.True(monitor.TakeNetworkUsage().IsEmpty);
     }
 }
