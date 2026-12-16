@@ -1,0 +1,117 @@
+<!--
+    Styles of the Linux windows, matching CobiHw.App/Themes/Controls.xaml. Colors come from Tokens.axaml; the Fluent
+    controls already pick them up under their own names, so only what Fluent draws differently is restyled here.
+    The title bar is the desktop's own: moving, resizing and snapping then work as in any app of that desktop.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- A window of the app (the widget isn't one): page color and text color of the theme. -->
+    <Style Selector="Window.app">
+        <Setter Property="Background" Value="{DynamicResource WindowBgBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <!-- The glows behind a window's content: violet at the top right, teal at the left. A Canvas has no size of its own,
+         so the glows never make a window grow. -->
+    <Style Selector="ContentControl.backdrop">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Canvas IsHitTestVisible="False" ClipToBounds="True">
+                        <Rectangle Canvas.Right="0" Canvas.Top="0" Width="420" Height="260" Fill="{DynamicResource GlowVioletBrush}" />
+                        <Rectangle Canvas.Left="0" Canvas.Top="-105" Width="360" Height="560" Fill="{DynamicResource GlowTealBrush}" />
+                    </Canvas>
+                    <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <!-- Band at the bottom of a window, under a line, for its buttons. -->
+    <Style Selector="Border.footer">
+        <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="Padding" Value="12,12,12,16" />
+    </Style>
+
+    <!-- Card on the page: a surface with a line around it. -->
+    <Style Selector="Border.card">
+        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+    </Style>
+
+    <!-- Secondary text: captions, column headers, notes. -->
+    <Style Selector="TextBlock.muted, SelectableTextBlock.muted">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+    </Style>
+
+    <!-- Buttons: the same height and padding as on Windows. -->
+    <Style Selector="Window.app Button">
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+
+    <!--
+        Tabs: a pill strip at the top left; the open tab is lime, as on Windows.
+        Sizes are fixed so each radius is half its height: pill 30 (radius 15), strip 30 + 2 × 2 margin + 2 × 2 padding + 2 × 1 border = 40 (radius 20).
+    -->
+    <Style Selector="TabControl.pills">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" HorizontalAlignment="Left" Padding="2" CornerRadius="20" BorderThickness="1"
+                            Background="{DynamicResource ControlBrush}" BorderBrush="{DynamicResource ControlBorderBrush}">
+                        <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" KeyboardNavigation.TabNavigation="Once" />
+                    </Border>
+                    <ContentPresenter Name="PART_SelectedContentHost" Margin="0,12,0,0"
+                                      Content="{TemplateBinding SelectedContent}" ContentTemplate="{TemplateBinding SelectedContentTemplate}" />
+                </DockPanel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <Style Selector="TabControl.pills > TabItem">
+        <Setter Property="Margin" Value="2" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="Pill" Height="30" Padding="14,0" CornerRadius="15" Background="Transparent">
+                    <ContentPresenter Name="PART_ContentPresenter" VerticalAlignment="Center"
+                                      Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="TabControl.pills > TabItem:pointerover">
+        <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <Style Selector="TabControl.pills > TabItem:selected">
+        <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TabControl.pills > TabItem:selected /template/ Border#Pill">
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="TabControl.pills > TabItem:focus-visible /template/ Border#Pill">
+        <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+</Styles>

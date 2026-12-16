@@ -32,6 +32,7 @@ internal sealed class TrayMenu : IDisposable
     private readonly NativeMenuItem _snapToEdgesItem;
     private readonly NativeMenuItem _lockPositionItem;
     private readonly NativeMenuItem _clickThroughItem;
+    private readonly NativeMenuItem _networkUsageItem;
     private readonly NativeMenuItem _resetNetworkItem;
     private readonly NativeMenuItem _exitItem;
 
@@ -48,6 +49,7 @@ internal sealed class TrayMenu : IDisposable
         _snapToEdgesItem = Item(MenuItemToggleType.CheckBox, () => SnapToEdgesToggled?.Invoke(this, EventArgs.Empty));
         _lockPositionItem = Item(MenuItemToggleType.CheckBox, () => LockPositionToggled?.Invoke(this, EventArgs.Empty));
         _clickThroughItem = Item(MenuItemToggleType.CheckBox, () => ClickThroughToggled?.Invoke(this, EventArgs.Empty));
+        _networkUsageItem = Item(MenuItemToggleType.None, () => NetworkUsageRequested?.Invoke(this, EventArgs.Empty));
         _resetNetworkItem = Item(MenuItemToggleType.None, () => ResetNetworkRequested?.Invoke(this, EventArgs.Empty));
         _exitItem = Item(MenuItemToggleType.None, () => ExitRequested?.Invoke(this, EventArgs.Empty));
         _layoutMenu = new NativeMenuItem { Menu = new NativeMenu { _fullLayoutItem, _horizontalLayoutItem, _verticalLayoutItem } };
@@ -64,6 +66,7 @@ internal sealed class TrayMenu : IDisposable
             _lockPositionItem,
             _clickThroughItem,
             new NativeMenuItemSeparator(),
+            _networkUsageItem,
             _resetNetworkItem,
             new NativeMenuItemSeparator(),
             _exitItem,
@@ -100,6 +103,9 @@ internal sealed class TrayMenu : IDisposable
     /// <summary>"Click-through" was clicked.</summary>
     public event EventHandler? ClickThroughToggled;
 
+    /// <summary>"Network usage" was clicked.</summary>
+    public event EventHandler? NetworkUsageRequested;
+
     /// <summary>"Reset network" was clicked.</summary>
     public event EventHandler? ResetNetworkRequested;
 
@@ -119,6 +125,7 @@ internal sealed class TrayMenu : IDisposable
         _snapToEdgesItem.Header = Strings.Tray_SnapToEdges;
         _lockPositionItem.Header = Strings.Tray_LockPosition;
         _clickThroughItem.Header = Strings.Tray_ClickThrough;
+        _networkUsageItem.Header = Strings.Tray_NetworkUsage;
         _resetNetworkItem.Header = Strings.Tray_ResetNetwork;
         _exitItem.Header = Strings.Tray_Exit;
     }

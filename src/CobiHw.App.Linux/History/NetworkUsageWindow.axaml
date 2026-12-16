@@ -1,0 +1,143 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:CobiHw.App.Linux"
+        xmlns:loc="using:CobiHw.App.Linux.Localization"
+        xmlns:history="using:CobiHw.Presentation.History"
+        x:Class="CobiHw.App.Linux.History.NetworkUsageWindow"
+        x:DataType="history:NetworkUsageViewModel"
+        Classes="app"
+        Title="{loc:Text NetworkUsage_Title}"
+        Icon="avares://cobihw/Assets/icon.png"
+        Width="720"
+        Height="620"
+        MinWidth="620"
+        MinHeight="420"
+        WindowStartupLocation="CenterScreen">
+
+    <!-- The same window as WPF's NetworkUsageWindow.xaml, over the same view model. -->
+    <Window.Styles>
+        <Style Selector="TextBlock.number">
+            <Setter Property="TextAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.row">
+            <Setter Property="Padding" Value="8,7" />
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+        </Style>
+        <Style Selector="Border.row.current">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        </Style>
+        <Style Selector="local|UsageBar">
+            <Setter Property="Height" Value="5" />
+            <Setter Property="Radius" Value="2.5" />
+            <Setter Property="Track" Value="{DynamicResource GaugeTrackBrush}" />
+        </Style>
+    </Window.Styles>
+
+    <Window.Resources>
+        <!-- Period, received, sent, total and the two bars; the header row above the table uses the same columns.
+             The colored column headers don't take the "muted" class: inside a template, its color would win over theirs. -->
+        <DataTemplate x:Key="RowTemplate" x:DataType="history:UsageRowViewModel">
+            <Border Classes="row" Classes.current="{Binding IsCurrent}">
+                <Grid ColumnDefinitions="*,96,96,96,156">
+                    <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Label}" ToolTip.Tip="{Binding Label}" />
+                    <TextBlock Grid.Column="1" Classes="number" Text="{Binding Received}" />
+                    <TextBlock Grid.Column="2" Classes="number" Text="{Binding Sent}" />
+                    <TextBlock Grid.Column="3" Classes="number" Text="{Binding Total}" />
+
+                    <!-- Both bars on one scale: the largest value in the table. -->
+                    <StackPanel Grid.Column="4" Margin="16,0,0,0" VerticalAlignment="Center" Spacing="3">
+                        <local:UsageBar Fill="{DynamicResource DownloadBrush}" Value="{Binding ReceivedShare, Converter={x:Static local:Converters.ToPercent}}" />
+                        <local:UsageBar Fill="{DynamicResource UploadBrush}" Value="{Binding SentShare, Converter={x:Static local:Converters.ToPercent}}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- The table under the tabs. Rows are virtualized: "keep everything" can mean thousands of days. -->
+        <DataTemplate x:Key="TableTemplate" x:DataType="history:NetworkUsageViewModel">
+            <DockPanel>
+                <Grid DockPanel.Dock="Top" Margin="8,0,8,6" ColumnDefinitions="*,96,96,96,156">
+                    <TextBlock Classes="muted" Text="{loc:Text NetworkUsage_Period}" />
+                    <TextBlock Grid.Column="1" FontSize="12" TextAlignment="Right" Foreground="{DynamicResource DownloadBrush}" Text="{loc:Text NetworkUsage_Received}" />
+                    <TextBlock Grid.Column="2" FontSize="12" TextAlignment="Right" Foreground="{DynamicResource UploadBrush}" Text="{loc:Text NetworkUsage_Sent}" />
+                    <TextBlock Grid.Column="3" Classes="muted" TextAlignment="Right" Text="{loc:Text NetworkUsage_TotalColumn}" />
+                </Grid>
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource RowTemplate}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </DataTemplate>
+    </Window.Resources>
+
+    <ContentControl Classes="backdrop">
+        <DockPanel>
+            <!-- Footer band: what the history covers, export, clear and close. -->
+            <Border DockPanel.Dock="Bottom" Classes="footer">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" MinWidth="90" Margin="8,0,0,0" IsCancel="True" Content="{loc:Text Settings_Close}" Click="OnCloseClick" />
+                    <Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="{loc:Text NetworkUsage_Clear}" Click="OnClearClick" />
+                    <Button DockPanel.Dock="Right" Content="{loc:Text NetworkUsage_Export}" Click="OnExportClick" />
+                    <TextBlock Margin="0,0,12,0" VerticalAlignment="Center" Classes="muted" TextTrimming="CharacterEllipsis" Text="{Binding Since}" ToolTip.Tip="{Binding Since}" />
+                </DockPanel>
+            </Border>
+
+            <DockPanel Margin="12">
+                <!-- Device: the widget total, or one device. -->
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10">
+                    <TextBlock VerticalAlignment="Center" Text="{loc:Text NetworkUsage_Device}" />
+                    <ComboBox Width="280" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" ToolTip.Tip="{loc:Text NetworkUsage_TotalHint}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="history:UsageDeviceChoice">
+                                <TextBlock Text="{Binding Name}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+
+                <!-- Session (as the widget counts it) and today (from the history). -->
+                <Grid DockPanel.Dock="Top" Margin="0,12,0,0" ColumnDefinitions="*,12,*">
+                    <Border Classes="card">
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="muted" Text="{loc:Text NetworkUsage_Session}" />
+                            <StackPanel Orientation="Horizontal" Spacing="14">
+                                <TextBlock Foreground="{DynamicResource DownloadBrush}" Text="{Binding SessionReceived, StringFormat='↓ {0}'}" />
+                                <TextBlock Foreground="{DynamicResource UploadBrush}" Text="{Binding SessionSent, StringFormat='↑ {0}'}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Classes="card">
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="muted" Text="{loc:Text NetworkUsage_Today}" />
+                            <StackPanel Orientation="Horizontal" Spacing="14">
+                                <TextBlock Foreground="{DynamicResource DownloadBrush}" Text="{Binding TodayReceived, StringFormat='↓ {0}'}" />
+                                <TextBlock Foreground="{DynamicResource UploadBrush}" Text="{Binding TodaySent, StringFormat='↑ {0}'}" />
+                                <TextBlock Foreground="{DynamicResource InkMutedBrush}" Text="{Binding TodayTotal}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Before anything is recorded: what the window will show, instead of an empty table. -->
+                <TextBlock DockPanel.Dock="Top" Margin="0,16,0,0" TextWrapping="Wrap" Foreground="{DynamicResource InkMutedBrush}"
+                           Text="{loc:Text NetworkUsage_Empty}" IsVisible="{Binding !HasHistory}" />
+
+                <!-- Each tab shows the same table, grouped by its period. -->
+                <TabControl Classes="pills" Margin="0,16,0,0" SelectedIndex="{Binding PeriodIndex}"
+                            ContentTemplate="{StaticResource TableTemplate}" IsVisible="{Binding HasHistory}">
+                    <TabItem Header="{loc:Text NetworkUsage_Day}" Content="{Binding}" />
+                    <TabItem Header="{loc:Text NetworkUsage_Week}" Content="{Binding}" />
+                    <TabItem Header="{loc:Text NetworkUsage_Month}" Content="{Binding}" />
+                    <TabItem Header="{loc:Text NetworkUsage_Year}" Content="{Binding}" />
+                </TabControl>
+            </DockPanel>
+        </DockPanel>
+    </ContentControl>
+</Window>

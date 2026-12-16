@@ -1,12 +1,17 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
+using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using CobiHw.App.Linux.Dialogs;
+using CobiHw.App.Linux.History;
 using CobiHw.App.Linux.Tray;
 using CobiHw.Core.Linux;
 using CobiHw.Core.Network;
 using CobiHw.Presentation;
+using CobiHw.Presentation.History;
 using CobiHw.Presentation.Localization;
 using CobiHw.Presentation.Resources;
 using CobiHw.Presentation.Settings;
@@ -18,8 +23,9 @@ namespace CobiHw.App.Linux;
 /// <see cref="WidgetController"/>, which samples, pings, saves and applies every change.
 /// </summary>
 /// <remarks>
-/// This class is the controller's <see cref="IWidgetHost"/> on Linux. What Linux doesn't have yet (settings window,
-/// About, autostart, monitor choice, FPS) answers as absent rather than pretending to work.
+/// This class is the controller's <see cref="IWidgetHost"/> on Linux, and it opens the app's other windows (network usage).
+/// What Linux doesn't have yet (settings window, About, autostart, monitor choice, FPS) answers as absent rather than
+/// pretending to work.
 /// </remarks>
 public partial class App : Application, IWidgetHost
 {
@@ -35,6 +41,7 @@ public partial class App : Application, IWidgetHost
     private HttpClient? _http;
     private WidgetController? _controller;
     private WidgetWindow? _window;
+    private NetworkUsageWindow? _networkUsageWindow;
     private TrayMenu? _tray;
     private bool _exiting;
 
@@ -152,6 +159,7 @@ public partial class App : Application, IWidgetHost
         _tray.SnapToEdgesToggled += (_, _) => controller.ChangeSnapToEdges(!settings.SnapToEdges);
         _tray.LockPositionToggled += (_, _) => controller.ChangePositionLock(!settings.PositionLocked);
         _tray.ClickThroughToggled += (_, _) => controller.ChangeClickThrough(!settings.ClickThrough);
+        _tray.NetworkUsageRequested += (_, _) => OpenNetworkUsageWindow();
         _tray.ResetNetworkRequested += (_, _) => controller.ResetNetworkSession();
         _tray.ExitRequested += (_, _) => RequestExit();
 
@@ -163,6 +171,107 @@ public partial class App : Application, IWidgetHost
         {
             Console.Error.WriteLine($"{LinuxProfile.SettingsFolder}: {Strings.Settings_FolderReadOnly}");
         }
+    }
+
+    // One window at a time. Its state follows each reading through the controller until the window closes.
+    private void OpenNetworkUsageWindow()
+    {
+        if (_networkUsageWindow is not null)
+        {
+            _networkUsageWindow.Activate();
+            return;
+        }
+
+        if (_controller is not WidgetController controller)
+        {
+            return;
+        }
+
+        var window = new NetworkUsageWindow { DataContext = controller.OpenNetworkUsage() };
+        window.ExportRequested += async (_, _) => await ExportNetworkUsage(window);
+        window.ClearRequested += async (_, _) => await ClearNetworkUsage(window);
+        window.Closed += (_, _) =>
+        {
+            controller.CloseNetworkUsage();
+            _networkUsageWindow = null;
+        };
+        _networkUsageWindow = window;
+        window.Show();
+        window.Activate();
+    }
+
+    // Saves the whole history where the user picks, as CSV or JSON by the file's extension. The picker is the desktop's
+    // own when it offers one (through the XDG portal), Avalonia's otherwise.
+    // False when the user cancels or the file can't be written, so "Export and clear" never clears without a copy.
+    private async Task<bool> ExportNetworkUsage(Window owner)
+    {
+        if (_controller?.NetworkUsageViewModel is not NetworkUsageViewModel usage)
+        {
+            return false;
+        }
+
+        IStorageFile? file = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = Strings.NetworkUsage_Title,
+            SuggestedFileName = usage.SuggestedFileName,
+            DefaultExtension = "csv",
+            ShowOverwritePrompt = true,
+            FileTypeChoices =
+            [
+                new FilePickerFileType(Strings.NetworkUsage_FilterCsv) { Patterns = ["*.csv"], MimeTypes = ["text/csv"] },
+                new FilePickerFileType(Strings.NetworkUsage_FilterJson) { Patterns = ["*.json"], MimeTypes = ["application/json"] },
+            ],
+        });
+
+        if (file is null)
+        {
+            return false;
+        }
+
+        HistoryFileType type = string.Equals(Path.GetExtension(file.Name), ".json", StringComparison.OrdinalIgnoreCase)
+            ? HistoryFileType.Json
+            : HistoryFileType.Csv;
+
+        try
+        {
+            await using Stream stream = await file.OpenWriteAsync();
+
+            // An existing file may be longer than the export; what's left of it must not stay at the end.
+            if (stream.CanSeek)
+            {
+                stream.SetLength(0);
+            }
+
+            usage.Export(stream, type);
+            return true;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            string path = file.TryGetLocalPath() ?? file.Name;
+            await MessageWindow.Show(owner, Strings.NetworkUsage_Title, Localizer.Format(Strings.NetworkUsage_ExportFailed, path), [Strings.Common_Ok]);
+            return false;
+        }
+    }
+
+    // "Export and clear" clears only once the copy is saved; Cancel, Esc and closing the dialog leave the history as it is.
+    private async Task ClearNetworkUsage(Window owner)
+    {
+        const int ExportAndClear = 0;
+        const int Cancel = 2;
+
+        int choice = await MessageWindow.Show(
+            owner,
+            Strings.NetworkUsage_Title,
+            Strings.NetworkUsage_ClearQuestion,
+            [Strings.NetworkUsage_ExportAndClear, Strings.NetworkUsage_ClearWithoutExport, Strings.Common_Cancel],
+            Strings.NetworkUsage_ClearNote);
+
+        if (choice == Cancel || (choice == ExportAndClear && !await ExportNetworkUsage(owner)))
+        {
+            return;
+        }
+
+        _controller?.ClearNetworkHistory();
     }
 
     // Stops the loops, saves the settings and releases resources.

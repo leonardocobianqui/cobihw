@@ -11,7 +11,7 @@ An overview of how cobihw is put together: the projects, where each reading come
 | `src/CobiHw.Core.Linux` | Class library (`net10.0`) | Linux hardware readers: /proc and /sys only, no native libraries. |
 | `src/CobiHw.Presentation` | Class library (`net10.0`) | What every UI shares: `WidgetController` (the app's logic), view models (CommunityToolkit.Mvvm), settings and their file store, translations, text formatting and the widget's position and resize rules. No UI framework and no OS calls. |
 | `src/CobiHw.App` | WPF app (`cobihw.exe`) | Windows UI: widget, tray icon, windows, themes, and the Windows-only parts (startup entry, elevation, scheduled task, FPS). |
-| `src/CobiHw.App.Linux` | Avalonia app (`cobihw`) | Linux UI: widget and tray icon, plus the X11 calls Avalonia lacks (keep below, lower, click-through). |
+| `src/CobiHw.App.Linux` | Avalonia app (`cobihw`) | Linux UI: widget, tray icon and the network usage window, plus the X11 calls Avalonia lacks (keep below, lower, click-through). |
 | `src/CobiHw.ConsoleTest` | Console app | Dumps one set of Core readings, handy for comparing against Task Manager. |
 | `tests/CobiHw.Tests` | xUnit v3 | Covers the Windows projects and Presentation; internals are exposed through `InternalsVisibleTo`. |
 | `tests/CobiHw.Core.Tests` | xUnit v3 | Covers Core and Core.Linux. No Windows dependency, so it runs on Linux too. |
@@ -139,6 +139,7 @@ Settings are also flushed every minute and on exit, skipping unchanged state.
 - **Settings:** `~/.config/cobihw` (`$XDG_CONFIG_HOME` when set) instead of the executable's folder, since a Linux install puts binaries where users can't write. The profile is machine, user id and user name (`LinuxProfile`).
 - **Single instance:** a Unix socket in `$XDG_RUNTIME_DIR`. A second launch connects, asks the first to show its widget, and exits; a socket left by a crash is detected (nobody answers) and replaced.
 - **Tray:** Avalonia's `TrayIcon` exports a StatusNotifierItem over D-Bus, so the desktop draws the menu in its own style. GNOME needs the AppIndicator extension (Ubuntu and Zorin ship it on); its click on the icon always opens the menu, which is why "Show widget" is the first item.
+- **Windows:** the app's windows (network usage, and the dialogs) keep the desktop's title bar, so moving, resizing and snapping work as in any app of that desktop; custom chrome would depend on a compositor for its corners and shadow. Inside, they use the design system: `Themes/Tokens.axaml` has the WPF colors per theme variant, which follows the theme setting, and also hands them to the Fluent controls under Fluent's resource names; `Themes/Controls.axaml` restyles only what Fluent draws differently (the pill tabs, the footer band, cards and the glows). Text uses the desktop's font. `Dialogs/MessageWindow` is the counterpart of the WPF one, and saving goes through Avalonia's file picker, which is the desktop's own through the XDG portal when there is one.
 
 ## Look
 
@@ -212,6 +213,9 @@ src/CobiHw.App/
   Converters/   XAML converters
   Interop/      App-side Windows API declarations
 src/CobiHw.App.Linux/
+  Themes/       Design system colors and control styles
+  History/      Network usage window
+  Dialogs/      Message window
   Tray/         Tray icon and menu
   Localization/ The AXAML text extension
   Interop/      X11 and libc declarations
