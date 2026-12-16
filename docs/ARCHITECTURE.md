@@ -163,7 +163,7 @@ The icon is a WinForms `NotifyIcon`; the menu is a WPF `ContextMenu` using the s
 `CloudflareSpeedTest` runs the phases sequentially:
 
 - **Latency:** median time to first byte over 20 empty downloads on a warm connection, minus server time. Server time comes from `Server-Timing`, parsed the way Cloudflare's own client does: `cfRequestDuration` if present, otherwise the sum of the `cfSpeed…` entries.
-- **Download / upload:** Ookla-style, 4 parallel connections for 10 seconds, with back-to-back requests of up to 50 MB (the server rejects 100 MB and above). Bytes are counted as they move. At the end of a phase, downloads are aborted; uploads use chunked transfer (no `Content-Length`), so they simply stop sending and complete cleanly. The first 2 seconds are discarded as TCP ramp-up, and the result is the average over the rest. The live value is the last second of traffic.
+- **Download / upload:** Ookla-style, 4 parallel connections for 10 seconds, with back-to-back requests of up to 50 MB (the server rejects 100 MB and above). Bytes are counted as they move. At the end of a phase, downloads are aborted; uploads use chunked transfer (no `Content-Length`), so they simply stop sending and complete cleanly. The first 2 seconds are discarded as TCP ramp-up, and the result is the average over the rest, from two samples taken exactly when the ramp-up ends and when the phase ends; the regular 250 ms samples only feed the live value, the last second of traffic, so a late timer can't cut the measurement short.
 
 Each phase's final progress report carries its result, so the window can fill in a card as soon as a phase ends.
 
