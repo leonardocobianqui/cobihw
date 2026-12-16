@@ -43,6 +43,7 @@ internal sealed class TrayIcon : IDisposable
     private readonly MenuItem _settingsItem;
     private readonly MenuItem _aboutItem;
     private readonly MenuItem _networkDevicesItem;
+    private readonly MenuItem _networkUsageItem;
     private readonly MenuItem _resetNetworkItem;
     private readonly MenuItem _exitItem;
     private bool _speedTestRunning;
@@ -66,11 +67,12 @@ internal sealed class TrayIcon : IDisposable
         _settingsItem = Item(() => SettingsRequested?.Invoke(this, EventArgs.Empty));
         _aboutItem = Item(() => AboutRequested?.Invoke(this, EventArgs.Empty));
         _networkDevicesItem = Item(() => NetworkDevicesRequested?.Invoke(this, EventArgs.Empty));
+        _networkUsageItem = Item(() => NetworkUsageRequested?.Invoke(this, EventArgs.Empty));
         _resetNetworkItem = Item(() => ResetNetworkRequested?.Invoke(this, EventArgs.Empty));
         _exitItem = Item(() => ExitRequested?.Invoke(this, EventArgs.Empty));
 
         _layoutMenu = Submenu(_fullLayoutItem, _horizontalLayoutItem, _verticalLayoutItem);
-        _networkMenu = Submenu(_networkDevicesItem, _speedTestItem, _resetNetworkItem);
+        _networkMenu = Submenu(_networkDevicesItem, _networkUsageItem, _speedTestItem, _resetNetworkItem);
 
         // Colors first, then the control styles; the menu isn't inside a window, so it carries both itself.
         _menu = new ContextMenu
@@ -134,6 +136,8 @@ internal sealed class TrayIcon : IDisposable
     public event EventHandler? AboutRequested;
     /// <summary>"Network devices" clicked.</summary>
     public event EventHandler? NetworkDevicesRequested;
+    /// <summary>"Network usage" clicked.</summary>
+    public event EventHandler? NetworkUsageRequested;
     /// <summary>"Speed test" clicked: starts a test, or shows the one running.</summary>
     public event EventHandler? SpeedTestRequested;
     /// <summary>"Reset network counter" clicked.</summary>
@@ -182,6 +186,7 @@ internal sealed class TrayIcon : IDisposable
         _aboutItem.Header = Strings.Tray_About;
         _networkMenu.Header = Strings.Tray_Network;
         _networkDevicesItem.Header = Strings.Tray_NetworkDevices;
+        _networkUsageItem.Header = Strings.Tray_NetworkUsage;
         _speedTestItem.Header = _speedTestRunning ? Strings.Tray_SpeedTestRunning : Strings.Tray_SpeedTest;
         _resetNetworkItem.Header = Strings.Tray_ResetNetwork;
         _exitItem.Header = Strings.Tray_Exit;
