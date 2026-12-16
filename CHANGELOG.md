@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-16
+
 ### Added
 
 - Network usage history: data received and sent per day, week, month and year, in total and for each network device. Open it from the tray menu (Network → Network usage) or from the network devices window. It can be exported to CSV or JSON and cleared.
@@ -74,7 +76,8 @@ First public release.
 - Start with Windows, and an option to remove everything the app registered in Windows.
 - Portable and framework-dependent packages for Windows x64.
 
-[Unreleased]: https://github.com/leonardocobianqui/cobihw/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/leonardocobianqui/cobihw/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/leonardocobianqui/cobihw/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/leonardocobianqui/cobihw/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/leonardocobianqui/cobihw/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/leonardocobianqui/cobihw/compare/v1.0.0...v1.1.0
