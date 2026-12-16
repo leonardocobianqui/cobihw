@@ -399,7 +399,7 @@
     <value>Remover configurações de outros computadores…</value>
   </data>
   <data name="General_RemoveOtherProfilesHint" xml:space="preserve">
-    <value>Apaga do arquivo de configurações os registros de outros computadores e usuários do Windows e mantém apenas os deste computador e usuário.</value>
+    <value>Apaga do arquivo de configurações os registros de outros computadores e usuários e mantém apenas os deste computador e usuário.</value>
   </data>
   <data name="RemoveProfiles_Question" xml:space="preserve">
     <value>Remover as configurações guardadas destes computadores e usuários?</value>
@@ -1081,5 +1081,40 @@ O recurso "Travar posição e tamanho" (menu do ícone) impede mudanças.</value
   </data>
   <data name="Csv_Sent" xml:space="preserve">
     <value>Enviado (bytes)</value>
+  </data>
+  <data name="General_ThemeHintLinux" xml:space="preserve">
+    <value>Vale para as janelas do cobihw; o menu do ícone segue o tema do sistema. O widget possui cores próprias, na aba Aparência.</value>
+  </data>
+  <data name="General_ClickThroughHintNoKey" xml:space="preserve">
+    <value>Ligado, o widget ignora o mouse. Desligue no menu do ícone para movê-lo ou ver os detalhes.</value>
+  </data>
+  <data name="Display_GpuHintLinux" xml:space="preserve">
+    <value>Automática escolhe a GPU dedicada antes da integrada; entre iguais, a primeira do barramento PCI.</value>
+  </data>
+  <data name="Network_ShowInternalLinux" xml:space="preserve">
+    <value>Mostrar dispositivos virtuais (loopback, pontes, contêineres)</value>
+  </data>
+  <data name="Disk_SystemLinux" xml:space="preserve">
+    <value>Disco do sistema</value>
+  </data>
+  <data name="Format_DiskSystemLinux" xml:space="preserve">
+    <value>Disco do sistema — Disco {0}</value>
+  </data>
+  <data name="Disk_SystemNotFoundLinux" xml:space="preserve">
+    <value>do sistema (não encontrado)</value>
+  </data>
+  <data name="Network_DevicesHintLinux" xml:space="preserve">
+    <value>Os dispositivos marcados podem ser o padrão, o que o widget mostra. A soma do consumo ignora as VPNs para não contar o mesmo tráfego duas vezes.</value>
+  </data>
+  <data name="Network_PingHintLinux" xml:space="preserve">
+    <value>O cobihw utiliza o IP apenas para fazer o teste de ping (ping 8.8.8.8 no terminal, por exemplo).
+
+8.8.8.8 -&gt; Google (padrão). 1.1.1.1 -&gt; Cloudflare, a mesma rede utilizada no teste de velocidade. Com a opção de medir o ping desligada, o cobihw não faz nenhuma outra conexão de rede automática.</value>
+  </data>
+  <data name="Theme_SystemLinux" xml:space="preserve">
+    <value>Automático (igual ao sistema)</value>
+  </data>
+  <data name="Language_AutomaticLinux" xml:space="preserve">
+    <value>Automático (idioma do sistema)</value>
   </data>
 </root>

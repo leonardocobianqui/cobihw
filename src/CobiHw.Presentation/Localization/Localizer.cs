@@ -54,8 +54,9 @@ public sealed class Localizer : INotifyPropertyChanged
     public string this[string key] => Strings.ResourceManager.GetString(key, Culture) ?? key;
 
     /// <summary>Options for the language box: "Automatic" (translated) plus each language in its own name.</summary>
-    public static IReadOnlyList<LanguageOption> Languages() =>
-        [new(AutomaticLanguage, Strings.Language_Automatic), .. FixedLanguages];
+    /// <param name="system">System the app runs on, named in the automatic option.</param>
+    public static IReadOnlyList<LanguageOption> Languages(HostSystem system) =>
+        [new(AutomaticLanguage, system == HostSystem.Linux ? Strings.Language_AutomaticLinux : Strings.Language_Automatic), .. FixedLanguages];
 
     /// <summary><see cref="string.Format(IFormatProvider, string, object[])"/> with the current culture.</summary>
     public static string Format(string format, params object?[] args) =>

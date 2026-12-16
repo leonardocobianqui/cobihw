@@ -1,6 +1,9 @@
+using System.Globalization;
 using Avalonia;
+using Avalonia.Data;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
+using CobiHw.Presentation.Settings;
 
 namespace CobiHw.App.Linux;
 
@@ -28,6 +31,19 @@ public static class Converters
     /// <summary>A thickness to the same thickness on every side.</summary>
     public static FuncValueConverter<double, Thickness> ToSides { get; } = new(width => new Thickness(width));
 
+    /// <summary>The settings window's tab to the TabControl's index and back; the tabs are in the enum's order.</summary>
+    public static IValueConverter ToTabIndex { get; } = new TabIndexConverter();
+
     /// <summary>A share from 0 to 1 to a percentage, for a <see cref="UsageBar"/>.</summary>
     public static FuncValueConverter<double, double> ToPercent { get; } = new(share => share * 100);
+}
+
+/// <summary>Two-way between <see cref="SettingsTab"/> and a tab index.</summary>
+internal sealed class TabIndexConverter : IValueConverter
+{
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is SettingsTab tab ? (int)tab : BindingOperations.DoNothing;
+
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is int index && Enum.IsDefined((SettingsTab)index) ? (SettingsTab)index : BindingOperations.DoNothing;
 }

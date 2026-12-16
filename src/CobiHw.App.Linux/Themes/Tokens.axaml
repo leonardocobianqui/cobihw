@@ -29,6 +29,9 @@
             <SolidColorBrush x:Key="InkMutedBrush" Color="#9CA7BA" />
             <SolidColorBrush x:Key="AccentBrush" Color="#B3F07C" />
             <SolidColorBrush x:Key="OnAccentBrush" Color="#12200B" />
+            <SolidColorBrush x:Key="AccentHoverBrush" Color="#C6FFA0" />
+            <SolidColorBrush x:Key="AccentEdgeBrush" Color="#B3F07C" />
+            <SolidColorBrush x:Key="DangerBrush" Color="#FF8F85" />
             <SolidColorBrush x:Key="DownloadBrush" Color="#65D4F0" />
             <SolidColorBrush x:Key="UploadBrush" Color="#FFA500" />
             <SolidColorBrush x:Key="GaugeTrackBrush" Color="#252B39" />
@@ -62,6 +65,45 @@
             <StaticResource x:Key="ToolTipBackground" ResourceKey="SurfaceBrush" />
             <StaticResource x:Key="ToolTipBorderBrush" ResourceKey="LineBrush" />
             <StaticResource x:Key="ToolTipForeground" ResourceKey="InkBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillChecked" ResourceKey="AccentBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" ResourceKey="AccentHoverBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPressed" ResourceKey="AccentBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeChecked" ResourceKey="AccentEdgeBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" ResourceKey="AccentEdgeBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" ResourceKey="AccentEdgeBrush" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundChecked" ResourceKey="OnAccentBrush" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" ResourceKey="OnAccentBrush" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" ResourceKey="OnAccentBrush" />
+            <StaticResource x:Key="CheckBoxForegroundUnchecked" ResourceKey="InkBrush" />
+            <StaticResource x:Key="CheckBoxForegroundUncheckedPointerOver" ResourceKey="InkBrush" />
+            <StaticResource x:Key="CheckBoxForegroundUncheckedPressed" ResourceKey="InkBrush" />
+            <StaticResource x:Key="CheckBoxForegroundChecked" ResourceKey="InkBrush" />
+            <StaticResource x:Key="CheckBoxForegroundCheckedPointerOver" ResourceKey="InkBrush" />
+            <StaticResource x:Key="CheckBoxForegroundCheckedPressed" ResourceKey="InkBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeUnchecked" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillUnchecked" ResourceKey="ControlBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillUncheckedPointerOver" ResourceKey="ControlHoverBrush" />
+            <StaticResource x:Key="TextControlBackground" ResourceKey="ControlBrush" />
+            <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="ControlHoverBrush" />
+            <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="ControlBrush" />
+            <StaticResource x:Key="TextControlBorderBrush" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="AccentEdgeBrush" />
+            <StaticResource x:Key="TextControlForeground" ResourceKey="InkBrush" />
+            <StaticResource x:Key="TextControlForegroundPointerOver" ResourceKey="InkBrush" />
+            <StaticResource x:Key="TextControlForegroundFocused" ResourceKey="InkBrush" />
+            <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="InkMutedBrush" />
+            <!-- Disabled controls keep their colors and fade (Controls.axaml), as on Windows. -->
+            <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="ControlBrush" />
+            <StaticResource x:Key="ButtonBorderBrushDisabled" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="ButtonForegroundDisabled" ResourceKey="InkBrush" />
+            <StaticResource x:Key="ComboBoxBackgroundDisabled" ResourceKey="ControlBrush" />
+            <StaticResource x:Key="ComboBoxBorderBrushDisabled" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="ComboBoxForegroundDisabled" ResourceKey="InkBrush" />
+            <StaticResource x:Key="ComboBoxDropDownGlyphForegroundDisabled" ResourceKey="InkMutedBrush" />
+            <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="ControlBrush" />
+            <StaticResource x:Key="TextControlBorderBrushDisabled" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="TextControlForegroundDisabled" ResourceKey="InkBrush" />
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="Light">
@@ -84,6 +126,9 @@
             <SolidColorBrush x:Key="InkMutedBrush" Color="#525C70" />
             <SolidColorBrush x:Key="AccentBrush" Color="#B3F07C" />
             <SolidColorBrush x:Key="OnAccentBrush" Color="#12200B" />
+            <SolidColorBrush x:Key="AccentHoverBrush" Color="#C6FFA0" />
+            <SolidColorBrush x:Key="AccentEdgeBrush" Color="#8CC95A" />
+            <SolidColorBrush x:Key="DangerBrush" Color="#B42318" />
             <SolidColorBrush x:Key="DownloadBrush" Color="#0B7FA3" />
             <SolidColorBrush x:Key="UploadBrush" Color="#B86E00" />
             <SolidColorBrush x:Key="GaugeTrackBrush" Color="#E3E7EF" />
@@ -117,6 +162,45 @@
             <StaticResource x:Key="ToolTipBackground" ResourceKey="SurfaceBrush" />
             <StaticResource x:Key="ToolTipBorderBrush" ResourceKey="LineBrush" />
             <StaticResource x:Key="ToolTipForeground" ResourceKey="InkBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillChecked" ResourceKey="AccentBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" ResourceKey="AccentHoverBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPressed" ResourceKey="AccentBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeChecked" ResourceKey="AccentEdgeBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" ResourceKey="AccentEdgeBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" ResourceKey="AccentEdgeBrush" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundChecked" ResourceKey="OnAccentBrush" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" ResourceKey="OnAccentBrush" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" ResourceKey="OnAccentBrush" />
+            <StaticResource x:Key="CheckBoxForegroundUnchecked" ResourceKey="InkBrush" />
+            <StaticResource x:Key="CheckBoxForegroundUncheckedPointerOver" ResourceKey="InkBrush" />
+            <StaticResource x:Key="CheckBoxForegroundUncheckedPressed" ResourceKey="InkBrush" />
+            <StaticResource x:Key="CheckBoxForegroundChecked" ResourceKey="InkBrush" />
+            <StaticResource x:Key="CheckBoxForegroundCheckedPointerOver" ResourceKey="InkBrush" />
+            <StaticResource x:Key="CheckBoxForegroundCheckedPressed" ResourceKey="InkBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeUnchecked" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillUnchecked" ResourceKey="ControlBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillUncheckedPointerOver" ResourceKey="ControlHoverBrush" />
+            <StaticResource x:Key="TextControlBackground" ResourceKey="ControlBrush" />
+            <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="ControlHoverBrush" />
+            <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="ControlBrush" />
+            <StaticResource x:Key="TextControlBorderBrush" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="AccentEdgeBrush" />
+            <StaticResource x:Key="TextControlForeground" ResourceKey="InkBrush" />
+            <StaticResource x:Key="TextControlForegroundPointerOver" ResourceKey="InkBrush" />
+            <StaticResource x:Key="TextControlForegroundFocused" ResourceKey="InkBrush" />
+            <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="InkMutedBrush" />
+            <!-- Disabled controls keep their colors and fade (Controls.axaml), as on Windows. -->
+            <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="ControlBrush" />
+            <StaticResource x:Key="ButtonBorderBrushDisabled" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="ButtonForegroundDisabled" ResourceKey="InkBrush" />
+            <StaticResource x:Key="ComboBoxBackgroundDisabled" ResourceKey="ControlBrush" />
+            <StaticResource x:Key="ComboBoxBorderBrushDisabled" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="ComboBoxForegroundDisabled" ResourceKey="InkBrush" />
+            <StaticResource x:Key="ComboBoxDropDownGlyphForegroundDisabled" ResourceKey="InkMutedBrush" />
+            <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="ControlBrush" />
+            <StaticResource x:Key="TextControlBorderBrushDisabled" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="TextControlForegroundDisabled" ResourceKey="InkBrush" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 

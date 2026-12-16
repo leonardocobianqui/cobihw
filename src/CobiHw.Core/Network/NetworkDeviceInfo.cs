@@ -1,14 +1,14 @@
 namespace CobiHw.Core.Network;
 
 /// <summary>Details of one network device for the settings and "Network devices" windows.</summary>
-/// <param name="Id">Interface GUID.</param>
-/// <param name="Name">Alias shown in Windows settings.</param>
-/// <param name="Description">Driver description.</param>
+/// <param name="Id">Interface GUID on Windows; on Linux, an id derived from the interface name.</param>
+/// <param name="Name">Alias shown in Windows settings; the interface name on Linux (wlp2s0).</param>
+/// <param name="Description">Adapter name: the driver's description on Windows, pci.ids or the driver on Linux.</param>
 /// <param name="Kind">Ethernet, Wi-Fi, VPN…</param>
-/// <param name="IsInternal">Hidden by Windows (filters, loopback…); unchecked by default.</param>
+/// <param name="IsInternal">Not a connection to the user (filters and loopback on Windows; loopback, bridges and containers on Linux); unchecked by default.</param>
 /// <param name="IsConnected">Operational status is up.</param>
 /// <param name="LinkSpeedBitsPerSecond">Negotiated link speed, or null when disconnected or unknown.</param>
-/// <param name="MacAddress">"AA-BB-CC-DD-EE-FF", or null for virtual interfaces.</param>
+/// <param name="MacAddress">As the system writes it ("AA-BB-CC-DD-EE-FF" on Windows, "AA:BB:CC:DD:EE:FF" on Linux), or null when there's none.</param>
 /// <param name="IPv4Addresses">Addresses with prefix, e.g. "192.168.0.10/24".</param>
 /// <param name="IPv6Addresses">Global addresses only (link-local left out).</param>
 /// <param name="Gateways">Default gateways.</param>

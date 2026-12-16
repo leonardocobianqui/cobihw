@@ -1,7 +1,7 @@
 namespace CobiHw.Core.Linux.Readers;
 
 /// <summary>
-/// GPU names from the PCI ID database (pci.ids), the same names lspci shows.
+/// Device names from the PCI ID database (pci.ids), the same names lspci shows.
 /// </summary>
 /// <remarks>
 /// Linux has no marketing name from the driver, as Windows has. pci.ids comes with pciutils or hwdata on practically
@@ -25,8 +25,7 @@ internal static class PciNames
     /// <param name="devices">Vendor and device ids to name.</param>
     public static Dictionary<(uint Vendor, uint Device), string> Find(SystemFiles files, IReadOnlyCollection<(uint Vendor, uint Device)> devices)
     {
-        string? database = DatabasePaths.Select(files.Text).FirstOrDefault(text => text is not null);
-        Dictionary<(uint, uint), string> found = Parse(database, devices);
+        Dictionary<(uint, uint), string> found = Parse(Database(files), devices);
 
         foreach ((uint vendor, uint device) in devices)
         {
@@ -35,6 +34,9 @@ internal static class PciNames
 
         return found;
     }
+
+    /// <summary>Text of pci.ids, or null where the distribution doesn't install it.</summary>
+    internal static string? Database(SystemFiles files) => DatabasePaths.Select(files.Text).FirstOrDefault(text => text is not null);
 
     /// <summary>Names of the given devices found in the text of pci.ids.</summary>
     /// <remarks>

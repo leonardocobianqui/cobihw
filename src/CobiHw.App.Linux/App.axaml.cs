@@ -7,8 +7,10 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using CobiHw.App.Linux.Dialogs;
 using CobiHw.App.Linux.History;
+using CobiHw.App.Linux.Settings;
 using CobiHw.App.Linux.Tray;
 using CobiHw.Core.Linux;
+using CobiHw.Core.Linux.Network;
 using CobiHw.Core.Network;
 using CobiHw.Presentation;
 using CobiHw.Presentation.History;
@@ -23,9 +25,10 @@ namespace CobiHw.App.Linux;
 /// <see cref="WidgetController"/>, which samples, pings, saves and applies every change.
 /// </summary>
 /// <remarks>
-/// This class is the controller's <see cref="IWidgetHost"/> on Linux, and it opens the app's other windows (network usage).
-/// What Linux doesn't have yet (settings window, About, autostart, monitor choice, FPS) answers as absent rather than
-/// pretending to work.
+/// This class is the controller's <see cref="IWidgetHost"/> on Linux, and it opens the app's other windows (settings,
+/// network usage).
+/// What Linux doesn't have yet (About, autostart, monitor choice, FPS) stays out of its <see cref="PlatformFeatures"/> and
+/// answers as absent rather than pretending to work.
 /// </remarks>
 public partial class App : Application, IWidgetHost
 {
@@ -42,11 +45,16 @@ public partial class App : Application, IWidgetHost
     private WidgetController? _controller;
     private WidgetWindow? _window;
     private NetworkUsageWindow? _networkUsageWindow;
+    private SettingsWindow? _settingsWindow;
+    private bool _openingSettings;
     private TrayMenu? _tray;
     private bool _exiting;
 
     /// <summary>The single-instance lock taken in <see cref="Program.Main"/>; it hears the show requests of later launches.</summary>
     internal static SingleInstance? Instance { get; set; }
+
+    // What the Linux app has so far; each feature turns on here as it arrives (autostart comes with the .desktop entry).
+    PlatformFeatures IWidgetHost.Features { get; } = new(HostSystem.Linux);
 
     WidgetPosition? IWidgetHost.Position =>
         _window?.PixelPosition is PixelPoint position ? new WidgetPosition(position.X, position.Y) : null;
@@ -159,6 +167,7 @@ public partial class App : Application, IWidgetHost
         _tray.SnapToEdgesToggled += (_, _) => controller.ChangeSnapToEdges(!settings.SnapToEdges);
         _tray.LockPositionToggled += (_, _) => controller.ChangePositionLock(!settings.PositionLocked);
         _tray.ClickThroughToggled += (_, _) => controller.ChangeClickThrough(!settings.ClickThrough);
+        _tray.SettingsRequested += (_, _) => OpenSettingsWindow();
         _tray.NetworkUsageRequested += (_, _) => OpenNetworkUsageWindow();
         _tray.ResetNetworkRequested += (_, _) => controller.ResetNetworkSession();
         _tray.ExitRequested += (_, _) => RequestExit();
@@ -171,6 +180,95 @@ public partial class App : Application, IWidgetHost
         {
             Console.Error.WriteLine($"{LinuxProfile.SettingsFolder}: {Strings.Settings_FolderReadOnly}");
         }
+    }
+
+    // Network devices are listed on a background thread (their addresses come from the kernel); the window opens when they
+    // arrive. One window at a time.
+    private async void OpenSettingsWindow()
+    {
+        if (_settingsWindow is not null)
+        {
+            _settingsWindow.Activate();
+            return;
+        }
+
+        if (_openingSettings || _controller is null)
+        {
+            return;
+        }
+
+        IReadOnlyList<NetworkDeviceInfo> networkDevices;
+        _openingSettings = true;
+
+        try
+        {
+            networkDevices = await Task.Run(() => new NetworkDevices().List());
+        }
+        finally
+        {
+            _openingSettings = false;
+        }
+
+        if (_settingsWindow is not null || _controller is not WidgetController controller)
+        {
+            return;
+        }
+
+        // No monitor list: Linux can't move the widget between monitors yet, and the window hides that choice.
+        SettingsViewModel settingsViewModel = controller.OpenSettings([], networkDevices);
+        settingsViewModel.RemoveOtherProfilesRequested += async (_, _) => await RemoveOtherProfiles();
+
+        var window = new SettingsWindow { DataContext = settingsViewModel };
+
+        if (controller.Settings.SettingsWidth is double width && width > 0)
+        {
+            window.Width = width;
+        }
+
+        if (controller.Settings.SettingsHeight is double height && height > 0)
+        {
+            window.Height = height;
+        }
+
+        window.SizeToRemember += (_, size) => controller.RememberSettingsSize(size.Width, size.Height);
+        window.Closed += (_, _) =>
+        {
+            _settingsWindow = null;
+            controller.CloseSettings();
+        };
+        _settingsWindow = window;
+        window.Show();
+        window.Activate();
+    }
+
+    // Lists the other computers' sections and asks before removing them.
+    private async Task RemoveOtherProfiles()
+    {
+        if (_settingsWindow is not SettingsWindow owner || _controller?.SettingsViewModel is not SettingsViewModel settingsViewModel)
+        {
+            return;
+        }
+
+        IReadOnlyList<StoredProfile> others = _controller.OtherProfiles();
+
+        if (others.Count > 0)
+        {
+            string list = string.Join(Environment.NewLine, others.Select(profile =>
+                Localizer.Format(Strings.Format_StoredProfile, profile.Computer, profile.UserName, profile.LastUsed?.LocalDateTime.ToString("d", Localizer.Instance.Culture) ?? DisplayFormat.Unavailable)));
+            string question = string.Join(Environment.NewLine + Environment.NewLine, Strings.RemoveProfiles_Question, list);
+
+            if (await MessageWindow.Show(owner, Strings.Settings_Title, question, [Strings.Common_Yes, Strings.Common_No], Strings.RemoveProfiles_Keep) != 0)
+            {
+                return;
+            }
+
+            if (!_controller.RemoveOtherProfiles())
+            {
+                await MessageWindow.Show(owner, Strings.Settings_Title, Strings.RemoveProfiles_Failed, [Strings.Common_Ok]);
+            }
+        }
+
+        settingsViewModel.HasOtherProfiles = _controller.OtherProfiles().Count > 0;
     }
 
     // One window at a time. Its state follows each reading through the controller until the window closes.

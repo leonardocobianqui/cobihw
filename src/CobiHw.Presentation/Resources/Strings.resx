@@ -518,7 +518,7 @@
     <comment>Button</comment>
   </data>
   <data name="General_RemoveOtherProfilesHint" xml:space="preserve">
-    <value>Deletes from the settings file the entries of other computers and Windows users and keeps only those of this computer and user.</value>
+    <value>Deletes from the settings file the entries of other computers and users and keeps only those of this computer and user.</value>
     <comment>Hint</comment>
   </data>
   <data name="RemoveProfiles_Question" xml:space="preserve">
@@ -1427,5 +1427,51 @@
   <data name="Csv_Sent" xml:space="preserve">
     <value>Sent (bytes)</value>
     <comment>CSV export column; values are whole bytes</comment>
+  </data>
+  <data name="General_ThemeHintLinux" xml:space="preserve">
+    <value>Applies to the cobihw windows; the tray icon menu follows the desktop's theme. The widget has its own colors, on the Appearance tab.</value>
+    <comment>Hint under the theme box on Linux, where the desktop draws the tray menu</comment>
+  </data>
+  <data name="General_ClickThroughHintNoKey" xml:space="preserve">
+    <value>While it's on, the widget ignores the mouse. Turn it off in the tray icon menu to move it or see the details.</value>
+    <comment>Hint under "ignore clicks" where there's no interaction key (Linux)</comment>
+  </data>
+  <data name="Display_GpuHintLinux" xml:space="preserve">
+    <value>Automatic picks a dedicated GPU before an integrated one; between equals, the first on the PCI bus.</value>
+    <comment>Hint under the GPU box on Linux</comment>
+  </data>
+  <data name="Network_ShowInternalLinux" xml:space="preserve">
+    <value>Show virtual devices (loopback, bridges, containers)</value>
+    <comment>Checkbox in the Network tab on Linux</comment>
+  </data>
+  <data name="Disk_SystemLinux" xml:space="preserve">
+    <value>System disk</value>
+    <comment>Disk box option on Linux: the disk that holds /</comment>
+  </data>
+  <data name="Format_DiskSystemLinux" xml:space="preserve">
+    <value>System disk — Disk {0}</value>
+    <comment>Disk box option on Linux; {0} = disk label</comment>
+  </data>
+  <data name="Disk_SystemNotFoundLinux" xml:space="preserve">
+    <value>(system disk not found)</value>
+    <comment>Widget text on Linux when the system disk can't be read; same form as Disk_SystemNotFound</comment>
+  </data>
+  <data name="Network_DevicesHintLinux" xml:space="preserve">
+    <value>Checked devices can be the default one, the one the widget shows. The total ignores VPNs so the same traffic isn't counted twice.</value>
+    <comment>Hint under the device list on Linux, which has no Network devices window yet</comment>
+  </data>
+  <data name="Network_PingHintLinux" xml:space="preserve">
+    <value>cobihw uses this address only for the ping test (like running ping 8.8.8.8 in a terminal).
+
+8.8.8.8 -&gt; Google (default). 1.1.1.1 -&gt; Cloudflare, the same network used by the speed test. With ping measurement off, cobihw makes no other automatic network connection.</value>
+    <comment>Hint under the ping address on Linux</comment>
+  </data>
+  <data name="Theme_SystemLinux" xml:space="preserve">
+    <value>Automatic (same as the system)</value>
+    <comment>Theme box option on Linux: follow the desktop's light or dark setting</comment>
+  </data>
+  <data name="Language_AutomaticLinux" xml:space="preserve">
+    <value>Automatic (system language)</value>
+    <comment>Language box option on Linux</comment>
   </data>
 </root>
