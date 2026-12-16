@@ -119,6 +119,19 @@ public sealed class CloudflareSpeedTestTests
         Assert.InRange(result.UploadBitsPerSecond, 0.8e9, 1.2e9);
     }
 
+    [Fact]
+    public async Task RunAsync_ALateTimerDoesNotShortenTheMeasurement()
+    {
+        // Samples 700 ms apart, more than the 500 ms that count after the ramp-up: what a busy computer's late timer looks
+        // like. The result still covers the end of the ramp-up to the end of the phase.
+        var timing = FakeCloudflare.QuickTiming with { RampUp = TimeSpan.FromMilliseconds(500), SampleInterval = TimeSpan.FromMilliseconds(700) };
+
+        SpeedTestResult result = await new CloudflareSpeedTest(new HttpClient(new FakeCloudflare()), timing).RunAsync(null, TestContext.Current.CancellationToken);
+
+        Assert.InRange(result.DownloadBitsPerSecond, 0.8e9, 1.2e9);
+        Assert.InRange(result.UploadBitsPerSecond, 0.8e9, 1.2e9);
+    }
+
     private static HttpResponseMessage Timed(params string[] serverTimings)
     {
         var response = new HttpResponseMessage();

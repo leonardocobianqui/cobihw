@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Network usage history: data received and sent per day, week, month and year, in total and for each network device. Open it from the tray menu (Network → Network usage) or from the network devices window. It can be exported to CSV or JSON and cleared.
 
+### Fixed
+
+- The speed test result left out the last moments of each download and upload phase.
+
 ## [1.2.1] - 2026-12-02
 
 ### Fixed

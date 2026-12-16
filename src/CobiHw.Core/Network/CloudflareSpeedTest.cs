@@ -29,9 +29,8 @@ public sealed class CloudflareSpeedTest
     private const long RequestBytes = 50_000_000;
     // After its phase ends, an upload gets this long for the server's answer before it's dropped.
     private static readonly TimeSpan UploadAnswerTimeout = TimeSpan.FromSeconds(1);
-    // The live speed is the traffic of the last second, updated every 250 ms.
+    // The live speed is the traffic of the last four samples: the last second, at the default 250 ms.
     private const int LiveWindowSamples = 4;
-    private static readonly TimeSpan SampleInterval = TimeSpan.FromMilliseconds(250);
 
     private readonly HttpClient _http;
     private readonly SpeedTestTiming _timing;
@@ -194,48 +193,54 @@ public sealed class CloudflareSpeedTest
         Task[] connections = [.. Enumerable.Range(0, _timing.Connections).Select(_ => TransferAsync(direction, counter, phase, drop.Token, cancellationToken))];
         Task transfers = Task.WhenAll(connections);
 
-        // Samples of (time, total bytes): the live window, the one taken when the ramp-up ended, and the latest.
+        // Samples of (time, total bytes). The live window comes from the regular samples; the result comes from the two
+        // taken exactly when the ramp-up ends and when the phase ends, so a late timer can't shorten or empty it.
         var window = new Queue<(TimeSpan At, long Bytes)>();
         window.Enqueue((TimeSpan.Zero, 0));
         (TimeSpan At, long Bytes)? rampUp = null;
-        (TimeSpan At, long Bytes) latest = (TimeSpan.Zero, 0);
+        (TimeSpan At, long Bytes)? end = null;
+        Task rampUpOver = Task.Delay(_timing.RampUp, phase.Token);
+        Task phaseOver = Task.Delay(Timeout.InfiniteTimeSpan, phase.Token);
 
         try
         {
-            while (true)
+            Task tick = Task.Delay(_timing.SampleInterval, phase.Token);
+
+            while (end is null)
             {
-                Task tick = Task.Delay(SampleInterval, cancellationToken);
-                if (await Task.WhenAny(tick, transfers).ConfigureAwait(false) == transfers)
-                {
-                    break;
-                }
+                Task woke = await Task.WhenAny(tick, rampUpOver, phaseOver, transfers).ConfigureAwait(false);
+                (TimeSpan At, long Bytes) now = (Stopwatch.GetElapsedTime(start), counter.Bytes);
 
-                await tick.ConfigureAwait(false);
-                if (phase.IsCancellationRequested)
+                // The time is up, or the connections stopped (a failure, which awaiting them rethrows).
+                if (phase.IsCancellationRequested || woke == transfers)
                 {
-                    break;
+                    end = now;
                 }
-
-                latest = (Stopwatch.GetElapsedTime(start), counter.Bytes);
-                if (rampUp is null && latest.At >= _timing.RampUp)
+                else if (woke == rampUpOver)
                 {
-                    rampUp = latest;
+                    rampUp = now;
+                    // Done with it; from here only the samples and the end can wake the loop.
+                    rampUpOver = phaseOver;
                 }
-
-                window.Enqueue(latest);
-                if (window.Count > LiveWindowSamples + 1)
+                else
                 {
-                    window.Dequeue();
-                }
+                    window.Enqueue(now);
+                    if (window.Count > LiveWindowSamples + 1)
+                    {
+                        window.Dequeue();
+                    }
 
-                (TimeSpan At, long Bytes) oldest = window.Peek();
-                progress?.Report(new SpeedTestProgress(stage, BitsPerSecond(latest.Bytes - oldest.Bytes, latest.At - oldest.At), null));
+                    (TimeSpan At, long Bytes) oldest = window.Peek();
+                    progress?.Report(new SpeedTestProgress(stage, BitsPerSecond(now.Bytes - oldest.Bytes, now.At - oldest.At), null));
+                    tick = Task.Delay(_timing.SampleInterval, phase.Token);
+                }
             }
 
             // The uploads finish their requests; one still without an answer after the timeout is dropped.
             drop.CancelAfter(UploadAnswerTimeout);
             // Rethrows a connection failure or the user's cancellation.
             await transfers.ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
         }
         finally
         {
@@ -245,7 +250,8 @@ public sealed class CloudflareSpeedTest
             await transfers.ContinueWith(static task => _ = task.Exception, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default).ConfigureAwait(false);
         }
 
-        if (rampUp is not { } measured || latest.At <= measured.At || latest.Bytes <= measured.Bytes)
+        // The phase ended before its ramp-up did, or nothing moved after it.
+        if (rampUp is not { } measured || end is not { } latest || latest.At <= measured.At || latest.Bytes <= measured.Bytes)
         {
             throw new SpeedTestException(SpeedTestFailure.NoValidMeasurement);
         }
@@ -439,4 +445,7 @@ internal sealed record SpeedTestTiming(TimeSpan PhaseDuration, TimeSpan RampUp, 
 {
     /// <summary>10 s per phase, the first 2 s left out, 4 connections like Ookla's standard test.</summary>
     public static SpeedTestTiming Default { get; } = new(TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(2), 4);
+
+    /// <summary>How often the live speed updates. The result doesn't depend on it.</summary>
+    public TimeSpan SampleInterval { get; init; } = TimeSpan.FromMilliseconds(250);
 }
