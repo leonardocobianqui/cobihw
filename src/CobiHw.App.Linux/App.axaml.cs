@@ -54,7 +54,10 @@ public partial class App : Application, IWidgetHost
     internal static SingleInstance? Instance { get; set; }
 
     // What the Linux app has so far; each feature turns on here as it arrives (autostart comes with the .desktop entry).
-    PlatformFeatures IWidgetHost.Features { get; } = new(HostSystem.Linux);
+    PlatformFeatures IWidgetHost.Features { get; } = new(HostSystem.Linux)
+    {
+        AppearanceEditor = true,
+    };
 
     WidgetPosition? IWidgetHost.Position =>
         _window?.PixelPosition is PixelPoint position ? new WidgetPosition(position.X, position.Y) : null;
@@ -216,6 +219,7 @@ public partial class App : Application, IWidgetHost
 
         // No monitor list: Linux can't move the widget between monitors yet, and the window hides that choice.
         SettingsViewModel settingsViewModel = controller.OpenSettings([], networkDevices);
+        settingsViewModel.AppearanceEditRequested += async (_, group) => await EditAppearance(group);
         settingsViewModel.RemoveOtherProfilesRequested += async (_, _) => await RemoveOtherProfiles();
 
         var window = new SettingsWindow { DataContext = settingsViewModel };
@@ -239,6 +243,31 @@ public partial class App : Application, IWidgetHost
         _settingsWindow = window;
         window.Show();
         window.Activate();
+    }
+
+    // Opens the editor over the settings window and waits for it; afterwards the widget shows what the settings window
+    // still has pending.
+    private async Task EditAppearance(AppearanceGroup group)
+    {
+        if (_settingsWindow is not SettingsWindow owner || _controller?.SettingsViewModel is not SettingsViewModel settingsViewModel)
+        {
+            return;
+        }
+
+        WidgetController controller = _controller;
+        AppearancePreview shown = settingsViewModel.ShownAppearance;
+        var editor = new AppearanceEditorViewModel(group, shown.Appearance, shown.Colors);
+        var window = new AppearanceEditorWindow { DataContext = editor };
+
+        editor.Previewed += (_, preview) => controller.PreviewAppearance(preview);
+        editor.Applied += (_, preview) =>
+        {
+            controller.CommitAppearance(preview);
+            window.Close();
+        };
+
+        await window.ShowDialogOver(owner);
+        controller.ShowPendingAppearance();
     }
 
     // Lists the other computers' sections and asks before removing them.

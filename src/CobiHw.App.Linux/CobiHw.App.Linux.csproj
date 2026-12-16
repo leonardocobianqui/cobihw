@@ -20,6 +20,8 @@
     <PackageReference Include="Avalonia" Version="12.1.5" />
     <PackageReference Include="Avalonia.Desktop" Version="12.1.5" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.5" />
+    <!-- The color picker of the appearance editor; the same project and license (MIT) as Avalonia. -->
+    <PackageReference Include="Avalonia.Controls.ColorPicker" Version="12.1.5" />
   </ItemGroup>
 
   <ItemGroup>

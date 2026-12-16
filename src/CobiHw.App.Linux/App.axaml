@@ -14,6 +14,7 @@
     <!-- Fluent supplies the base control styles; the app's windows restyle what differs, and the widget draws its own look. -->
     <Application.Styles>
         <FluentTheme />
+        <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
         <StyleInclude Source="avares://cobihw/Themes/Controls.axaml" />
     </Application.Styles>
 </Application>

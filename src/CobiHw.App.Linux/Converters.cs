@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
+using CobiHw.Presentation;
 using CobiHw.Presentation.Settings;
 
 namespace CobiHw.App.Linux;
@@ -36,6 +37,19 @@ public static class Converters
 
     /// <summary>A share from 0 to 1 to a percentage, for a <see cref="UsageBar"/>.</summary>
     public static FuncValueConverter<double, double> ToPercent { get; } = new(share => share * 100);
+
+    /// <summary>"#RRGGBB" to a color and back, for the color picker; the widget's colors have no alpha.</summary>
+    public static IValueConverter ToRgbColor { get; } = new RgbColorConverter();
+}
+
+/// <summary>Two-way between "#RRGGBB" and <see cref="Color"/>. Text that isn't a color leaves the picker as it is.</summary>
+internal sealed class RgbColorConverter : IValueConverter
+{
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        HexColor.TryParse(value as string, out byte red, out byte green, out byte blue) ? Color.FromRgb(red, green, blue) : BindingOperations.DoNothing;
+
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is Color color ? HexColor.FromRgb(color.R, color.G, color.B) : BindingOperations.DoNothing;
 }
 
 /// <summary>Two-way between <see cref="SettingsTab"/> and a tab index.</summary>

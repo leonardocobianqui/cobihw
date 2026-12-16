@@ -52,6 +52,30 @@
         <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
     </Style>
 
+    <!-- Text of the settings and editor windows: section titles, explanations under a control, errors, and the line
+         between sections. -->
+    <Style Selector="TextBlock.section">
+        <Setter Property="Margin" Value="0,0,0,8" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.hint">
+        <Setter Property="Margin" Value="0,4,0,0" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.error">
+        <Setter Property="Margin" Value="0,4,0,0" />
+        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Border.line">
+        <Setter Property="Height" Value="1" />
+        <Setter Property="Margin" Value="0,14" />
+        <Setter Property="Background" Value="{DynamicResource LineBrush}" />
+    </Style>
+
     <!-- Buttons: the same height and padding as on Windows. -->
     <Style Selector="Window.app Button">
         <Setter Property="MinHeight" Value="34" />
@@ -61,7 +85,7 @@
     </Style>
 
     <!-- A disabled control keeps its colors and fades, as on Windows. -->
-    <Style Selector="Window.app Button:disabled, Window.app ComboBox:disabled, Window.app CheckBox:disabled, Window.app TextBlock:disabled">
+    <Style Selector="Window.app Button:disabled, Window.app ComboBox:disabled, Window.app CheckBox:disabled, Window.app Slider:disabled, Window.app TextBox:disabled, Window.app TextBlock:disabled">
         <Setter Property="Opacity" Value="0.45" />
     </Style>
 

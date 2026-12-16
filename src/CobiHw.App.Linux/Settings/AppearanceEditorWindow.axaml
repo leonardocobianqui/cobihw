@@ -1,0 +1,195 @@
+<!--
+    Appearance editor: the same window as WPF's AppearanceEditorWindow.xaml over the same AppearanceEditorViewModel.
+    It shows only the section of the group being edited; every change is previewed on the widget.
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:CobiHw.App.Linux"
+        xmlns:loc="using:CobiHw.App.Linux.Localization"
+        xmlns:settings="using:CobiHw.Presentation.Settings"
+        x:Class="CobiHw.App.Linux.Settings.AppearanceEditorWindow"
+        x:DataType="settings:AppearanceEditorViewModel"
+        Classes="app"
+        Title="{Binding Title}"
+        Width="460"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+
+    <Window.Styles>
+        <Style Selector="ComboBox">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <!-- The value next to a slider. -->
+        <Style Selector="TextBlock.value">
+            <Setter Property="Width" Value="44" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextAlignment" Value="Right" />
+        </Style>
+    </Window.Styles>
+
+    <Window.DataTemplates>
+        <!-- A color row: swatch, name, hex and the picker. The picker opens under its button and changes the color while it's
+             dragged, so the widget follows; Cancel in the footer still undoes everything. -->
+        <DataTemplate DataType="settings:ColorChoiceViewModel">
+            <DockPanel Margin="0,0,0,6">
+                <Button DockPanel.Dock="Right" MinWidth="90" Content="{loc:Text Settings_ChooseColor}">
+                    <Button.Flyout>
+                        <Flyout Placement="BottomEdgeAlignedRight">
+                            <ColorView IsAlphaEnabled="False" IsAlphaVisible="False"
+                                       Color="{Binding Color, Mode=TwoWay, Converter={x:Static local:Converters.ToRgbColor}}" />
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+                <Border Width="28" Height="18" Margin="0,0,10,0" VerticalAlignment="Center" BorderThickness="1"
+                        BorderBrush="{DynamicResource LineStrongBrush}" Background="{Binding Color, Converter={x:Static local:Converters.ToBrush}}" />
+                <TextBlock MinWidth="90" VerticalAlignment="Center" Text="{Binding Label}" />
+                <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource InkMutedBrush}" Text="{Binding Color}" />
+            </DockPanel>
+        </DataTemplate>
+    </Window.DataTemplates>
+
+    <ContentControl Classes="backdrop">
+        <DockPanel>
+            <!-- Footer band with the buttons: Restore defaults (this group), Cancel, Apply. -->
+            <Border DockPanel.Dock="Bottom" Classes="footer">
+                <DockPanel>
+                    <Button DockPanel.Dock="Left" MinWidth="120" Content="{loc:Text Settings_RestoreDefaults}" Command="{Binding RestoreDefaultsCommand}" />
+                    <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
+                        <Button MinWidth="80" Content="{loc:Text Common_Cancel}" IsCancel="True" Click="OnCancelClick" />
+                        <Button MinWidth="80" Classes="primary" Content="{loc:Text Settings_Apply}" IsDefault="True" Command="{Binding ApplyCommand}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <DockPanel Margin="16,16,16,12">
+                <TextBlock DockPanel.Dock="Top" Classes="hint" Margin="0,0,0,14" Text="{loc:Text Appearance_EditorHint}" />
+
+                <!-- The scroll area reaches 4 px past the content on the left, top and bottom, so the focus ring of the first and
+                     last controls isn't cut. -->
+                <ScrollViewer Margin="-4,-4,0,-4" VerticalScrollBarVisibility="Auto">
+                    <Grid Margin="4,4,16,4" Grid.IsSharedSizeScope="True">
+                        <!-- Shape group: size, corners, bar corners and border. -->
+                        <StackPanel IsVisible="{Binding IsShape}">
+                            <TextBlock Classes="section" Text="{loc:Text Appearance_Size}" />
+                            <TextBlock Margin="0,0,0,4" Text="{loc:Text Appearance_Scale}" />
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="100%" Command="{Binding ResetScaleCommand}" />
+                                <TextBlock DockPanel.Dock="Right" Classes="value" Text="{Binding Scale, StringFormat={}{0}%}" />
+                                <Slider Minimum="50" Maximum="200" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="10" Value="{Binding Scale}" />
+                            </DockPanel>
+                            <TextBlock Classes="hint" Text="{loc:Text Appearance_ScaleHint}" />
+
+                            <Border Classes="line" />
+                            <TextBlock Classes="section" Text="{loc:Text Appearance_Shape}" />
+                            <TextBlock Margin="0,0,0,4" Text="{loc:Text Appearance_CornerRadius}" />
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Classes="value" Text="{Binding CornerRadius, StringFormat={}{0} px}" />
+                                <Slider Minimum="0" Maximum="{Binding MaximumCornerRadius}" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="5" Value="{Binding CornerRadius}" />
+                            </DockPanel>
+                            <TextBlock Classes="hint" Text="{Binding CornerRadiusHint}" />
+                            <TextBlock Margin="0,12,0,4" Text="{loc:Text Appearance_BarRadius}" />
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Classes="value" Text="{Binding BarRadius, StringFormat={}{0} px}" />
+                                <Slider Minimum="0" Maximum="{Binding MaximumBarRadius}" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Value="{Binding BarRadius}" />
+                            </DockPanel>
+                            <TextBlock Classes="hint" Text="{loc:Text Appearance_BarRadiusHint}" />
+
+                            <Border Classes="line" />
+                            <TextBlock Classes="section" Text="{loc:Text Appearance_Border}" />
+                            <TextBlock Margin="0,0,0,4" Text="{loc:Text Appearance_BorderMode}" />
+                            <ComboBox ItemsSource="{Binding BorderModeOptions}" SelectedValue="{Binding BorderMode}" SelectedValueBinding="{ReflectionBinding Mode}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="settings:BorderModeOption">
+                                        <TextBlock Text="{Binding Label}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <StackPanel Margin="0,10,0,0" IsEnabled="{Binding HasBorder}">
+                                <ContentControl Focusable="False" Content="{Binding BorderColor}" />
+                                <TextBlock Margin="0,8,0,4" Text="{loc:Text Appearance_BorderThickness}" />
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Classes="value" Text="{Binding BorderThickness, StringFormat={}{0} px}" />
+                                    <Slider Minimum="1" Maximum="6" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Value="{Binding BorderThickness}" />
+                                </DockPanel>
+                                <TextBlock Margin="0,8,0,4" Text="{loc:Text Appearance_BorderTransparency}" />
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Classes="value" Text="{Binding BorderTransparency, StringFormat={}{0}%}" />
+                                    <Slider Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" SmallChange="5" LargeChange="10" Value="{Binding BorderTransparency}" />
+                                </DockPanel>
+                            </StackPanel>
+                            <TextBlock Classes="hint" Text="{loc:Text Appearance_BorderHint}" />
+                        </StackPanel>
+
+                        <!-- Colors and text group: background, transparency, text color and weight. -->
+                        <StackPanel IsVisible="{Binding IsTextColors}">
+                            <TextBlock Classes="section" Text="{loc:Text Appearance_Background}" />
+                            <ContentControl Focusable="False" Content="{Binding BackgroundColor}" />
+                            <TextBlock Margin="0,8,0,4" Text="{loc:Text Appearance_Transparency}" />
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Classes="value" Text="{Binding Transparency, StringFormat={}{0}%}" />
+                                <Slider Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" SmallChange="5" LargeChange="10" Value="{Binding Transparency}" />
+                            </DockPanel>
+                            <TextBlock Classes="hint" Text="{loc:Text Appearance_TransparencyHint}" />
+
+                            <Border Classes="line" />
+                            <TextBlock Classes="section" Text="{loc:Text Appearance_Text}" />
+                            <ContentControl Focusable="False" Content="{Binding TextColor}" />
+                            <TextBlock Margin="0,8,0,4" Text="{loc:Text Appearance_Weight}" />
+                            <!-- Each weight is shown in itself. -->
+                            <ComboBox ItemsSource="{Binding WeightOptions}" SelectedValue="{Binding TextWeight}" SelectedValueBinding="{ReflectionBinding Weight}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="settings:WeightOption">
+                                        <TextBlock FontWeight="{Binding WeightName, Converter={x:Static local:Converters.ToWeight}}" Text="{Binding Label}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <!-- Usage colors group: on/off, each item's thresholds and the three colors. -->
+                        <StackPanel IsVisible="{Binding IsUsageColors}">
+                            <CheckBox Content="{loc:Text Colors_Enabled}" IsChecked="{Binding ColorsEnabled}" />
+
+                            <TextBlock Margin="0,12,0,8" Text="{loc:Text Colors_ThresholdsHeader}" />
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="Warning" />
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="Critical" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="1" Margin="0,0,16,0" Text="{loc:Text Level_Warning}" />
+                                <TextBlock Grid.Column="2" Text="{loc:Text Level_Critical}" />
+                            </Grid>
+
+                            <ItemsControl IsEnabled="{Binding ColorsEnabled}" ItemsSource="{Binding Thresholds}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="settings:ThresholdRowViewModel">
+                                        <StackPanel Margin="0,0,0,8">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                                                    <ColumnDefinition Width="Auto" SharedSizeGroup="Warning" />
+                                                    <ColumnDefinition Width="Auto" SharedSizeGroup="Critical" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center" Text="{Binding Name}" />
+                                                <TextBox Grid.Column="1" Width="56" Margin="0,0,16,0" Text="{Binding WarningText}" />
+                                                <TextBox Grid.Column="2" Width="56" Text="{Binding CriticalText}" />
+                                            </Grid>
+                                            <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding HasError}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Classes="hint" Text="{loc:Text Colors_BelowHint}" />
+
+                            <TextBlock Margin="0,12,0,8" Text="{loc:Text Colors_LevelColors}" />
+                            <ItemsControl IsEnabled="{Binding ColorsEnabled}" ItemsSource="{Binding LevelColors}" />
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </DockPanel>
+        </DockPanel>
+    </ContentControl>
+</Window>
