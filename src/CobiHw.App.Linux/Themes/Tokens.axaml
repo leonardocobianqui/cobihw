@@ -25,12 +25,16 @@
             <SolidColorBrush x:Key="ControlHoverBrush" Color="#232B3B" />
             <SolidColorBrush x:Key="ControlBorderBrush" Color="#2A3243" />
             <SolidColorBrush x:Key="LineBrush" Color="#252B39" />
+            <SolidColorBrush x:Key="LineStrongBrush" Color="#62708A" />
             <SolidColorBrush x:Key="InkBrush" Color="#F2F4FB" />
             <SolidColorBrush x:Key="InkMutedBrush" Color="#9CA7BA" />
             <SolidColorBrush x:Key="AccentBrush" Color="#B3F07C" />
             <SolidColorBrush x:Key="OnAccentBrush" Color="#12200B" />
             <SolidColorBrush x:Key="AccentHoverBrush" Color="#C6FFA0" />
             <SolidColorBrush x:Key="AccentEdgeBrush" Color="#B3F07C" />
+            <SolidColorBrush x:Key="AccentLineBrush" Color="#B3F07C" />
+            <!-- WPF draws the selection at 40% through the TextBox's SelectionOpacity; Avalonia has none, so the brush carries it. -->
+            <SolidColorBrush x:Key="SelectionBrush" Color="#B3F07C" Opacity="0.4" />
             <SolidColorBrush x:Key="DangerBrush" Color="#FF8F85" />
             <SolidColorBrush x:Key="DownloadBrush" Color="#65D4F0" />
             <SolidColorBrush x:Key="UploadBrush" Color="#FFA500" />
@@ -93,6 +97,41 @@
             <StaticResource x:Key="TextControlForegroundPointerOver" ResourceKey="InkBrush" />
             <StaticResource x:Key="TextControlForegroundFocused" ResourceKey="InkBrush" />
             <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="InkMutedBrush" />
+            <StaticResource x:Key="SliderTrackFill" ResourceKey="LineStrongBrush" />
+            <StaticResource x:Key="SliderTrackFillPointerOver" ResourceKey="LineStrongBrush" />
+            <StaticResource x:Key="SliderTrackFillPressed" ResourceKey="LineStrongBrush" />
+            <StaticResource x:Key="SliderTrackValueFill" ResourceKey="AccentLineBrush" />
+            <StaticResource x:Key="SliderTrackValueFillPointerOver" ResourceKey="AccentLineBrush" />
+            <StaticResource x:Key="SliderTrackValueFillPressed" ResourceKey="AccentLineBrush" />
+            <StaticResource x:Key="SliderThumbBackground" ResourceKey="AccentBrush" />
+            <StaticResource x:Key="SliderThumbBackgroundPointerOver" ResourceKey="AccentHoverBrush" />
+            <StaticResource x:Key="SliderThumbBackgroundPressed" ResourceKey="AccentBrush" />
+            <StaticResource x:Key="FlyoutPresenterBackground" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="FlyoutBorderThemeBrush" ResourceKey="LineBrush" />
+            <StaticResource x:Key="TextControlSelectionHighlightColor" ResourceKey="SelectionBrush" />
+            <StaticResource x:Key="TabItemHeaderSelectedPipeFill" ResourceKey="AccentLineBrush" />
+            <StaticResource x:Key="SystemControlHighlightListAccentLowBrush" ResourceKey="AccentLineBrush" />
+            <StaticResource x:Key="ToggleButtonBackground" ResourceKey="ControlBrush" />
+            <StaticResource x:Key="ToggleButtonBackgroundPointerOver" ResourceKey="ControlHoverBrush" />
+            <StaticResource x:Key="ToggleButtonBackgroundPressed" ResourceKey="ControlHoverBrush" />
+            <StaticResource x:Key="ToggleButtonBorderBrush" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="ToggleButtonBorderBrushPointerOver" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="ToggleButtonBorderBrushPressed" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="ToggleButtonForeground" ResourceKey="InkBrush" />
+            <StaticResource x:Key="ToggleButtonForegroundPointerOver" ResourceKey="InkBrush" />
+            <StaticResource x:Key="ToggleButtonForegroundPressed" ResourceKey="InkBrush" />
+            <StaticResource x:Key="ToggleButtonBackgroundChecked" ResourceKey="AccentBrush" />
+            <StaticResource x:Key="ToggleButtonBackgroundCheckedPointerOver" ResourceKey="AccentHoverBrush" />
+            <StaticResource x:Key="ToggleButtonBackgroundCheckedPressed" ResourceKey="AccentBrush" />
+            <StaticResource x:Key="ToggleButtonBorderBrushChecked" ResourceKey="AccentEdgeBrush" />
+            <StaticResource x:Key="ToggleButtonBorderBrushCheckedPointerOver" ResourceKey="AccentEdgeBrush" />
+            <StaticResource x:Key="ToggleButtonBorderBrushCheckedPressed" ResourceKey="AccentEdgeBrush" />
+            <StaticResource x:Key="ToggleButtonForegroundChecked" ResourceKey="OnAccentBrush" />
+            <StaticResource x:Key="ToggleButtonForegroundCheckedPointerOver" ResourceKey="OnAccentBrush" />
+            <StaticResource x:Key="ToggleButtonForegroundCheckedPressed" ResourceKey="OnAccentBrush" />
+            <!-- The color picker (Avalonia.Controls.ColorPicker): its tab strip looks like the pill strip. -->
+            <StaticResource x:Key="ColorViewTabBackgroundBrush" ResourceKey="ControlBrush" />
+            <StaticResource x:Key="ColorViewTabBorderBrush" ResourceKey="ControlBorderBrush" />
             <!-- Disabled controls keep their colors and fade (Controls.axaml), as on Windows. -->
             <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="ControlBrush" />
             <StaticResource x:Key="ButtonBorderBrushDisabled" ResourceKey="ControlBorderBrush" />
@@ -104,6 +143,9 @@
             <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="ControlBrush" />
             <StaticResource x:Key="TextControlBorderBrushDisabled" ResourceKey="ControlBorderBrush" />
             <StaticResource x:Key="TextControlForegroundDisabled" ResourceKey="InkBrush" />
+            <StaticResource x:Key="SliderTrackFillDisabled" ResourceKey="LineStrongBrush" />
+            <StaticResource x:Key="SliderTrackValueFillDisabled" ResourceKey="AccentLineBrush" />
+            <StaticResource x:Key="SliderThumbBackgroundDisabled" ResourceKey="AccentBrush" />
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="Light">
@@ -122,12 +164,15 @@
             <SolidColorBrush x:Key="ControlHoverBrush" Color="#EEF1F6" />
             <SolidColorBrush x:Key="ControlBorderBrush" Color="#D5DBE5" />
             <SolidColorBrush x:Key="LineBrush" Color="#E1E5EC" />
+            <SolidColorBrush x:Key="LineStrongBrush" Color="#7D8799" />
             <SolidColorBrush x:Key="InkBrush" Color="#0E1320" />
             <SolidColorBrush x:Key="InkMutedBrush" Color="#525C70" />
             <SolidColorBrush x:Key="AccentBrush" Color="#B3F07C" />
             <SolidColorBrush x:Key="OnAccentBrush" Color="#12200B" />
             <SolidColorBrush x:Key="AccentHoverBrush" Color="#C6FFA0" />
             <SolidColorBrush x:Key="AccentEdgeBrush" Color="#8CC95A" />
+            <SolidColorBrush x:Key="AccentLineBrush" Color="#3F7D14" />
+            <SolidColorBrush x:Key="SelectionBrush" Color="#3F7D14" Opacity="0.4" />
             <SolidColorBrush x:Key="DangerBrush" Color="#B42318" />
             <SolidColorBrush x:Key="DownloadBrush" Color="#0B7FA3" />
             <SolidColorBrush x:Key="UploadBrush" Color="#B86E00" />
@@ -190,6 +235,41 @@
             <StaticResource x:Key="TextControlForegroundPointerOver" ResourceKey="InkBrush" />
             <StaticResource x:Key="TextControlForegroundFocused" ResourceKey="InkBrush" />
             <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="InkMutedBrush" />
+            <StaticResource x:Key="SliderTrackFill" ResourceKey="LineStrongBrush" />
+            <StaticResource x:Key="SliderTrackFillPointerOver" ResourceKey="LineStrongBrush" />
+            <StaticResource x:Key="SliderTrackFillPressed" ResourceKey="LineStrongBrush" />
+            <StaticResource x:Key="SliderTrackValueFill" ResourceKey="AccentLineBrush" />
+            <StaticResource x:Key="SliderTrackValueFillPointerOver" ResourceKey="AccentLineBrush" />
+            <StaticResource x:Key="SliderTrackValueFillPressed" ResourceKey="AccentLineBrush" />
+            <StaticResource x:Key="SliderThumbBackground" ResourceKey="AccentBrush" />
+            <StaticResource x:Key="SliderThumbBackgroundPointerOver" ResourceKey="AccentHoverBrush" />
+            <StaticResource x:Key="SliderThumbBackgroundPressed" ResourceKey="AccentBrush" />
+            <StaticResource x:Key="FlyoutPresenterBackground" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="FlyoutBorderThemeBrush" ResourceKey="LineBrush" />
+            <StaticResource x:Key="TextControlSelectionHighlightColor" ResourceKey="SelectionBrush" />
+            <StaticResource x:Key="TabItemHeaderSelectedPipeFill" ResourceKey="AccentLineBrush" />
+            <StaticResource x:Key="SystemControlHighlightListAccentLowBrush" ResourceKey="AccentLineBrush" />
+            <StaticResource x:Key="ToggleButtonBackground" ResourceKey="ControlBrush" />
+            <StaticResource x:Key="ToggleButtonBackgroundPointerOver" ResourceKey="ControlHoverBrush" />
+            <StaticResource x:Key="ToggleButtonBackgroundPressed" ResourceKey="ControlHoverBrush" />
+            <StaticResource x:Key="ToggleButtonBorderBrush" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="ToggleButtonBorderBrushPointerOver" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="ToggleButtonBorderBrushPressed" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="ToggleButtonForeground" ResourceKey="InkBrush" />
+            <StaticResource x:Key="ToggleButtonForegroundPointerOver" ResourceKey="InkBrush" />
+            <StaticResource x:Key="ToggleButtonForegroundPressed" ResourceKey="InkBrush" />
+            <StaticResource x:Key="ToggleButtonBackgroundChecked" ResourceKey="AccentBrush" />
+            <StaticResource x:Key="ToggleButtonBackgroundCheckedPointerOver" ResourceKey="AccentHoverBrush" />
+            <StaticResource x:Key="ToggleButtonBackgroundCheckedPressed" ResourceKey="AccentBrush" />
+            <StaticResource x:Key="ToggleButtonBorderBrushChecked" ResourceKey="AccentEdgeBrush" />
+            <StaticResource x:Key="ToggleButtonBorderBrushCheckedPointerOver" ResourceKey="AccentEdgeBrush" />
+            <StaticResource x:Key="ToggleButtonBorderBrushCheckedPressed" ResourceKey="AccentEdgeBrush" />
+            <StaticResource x:Key="ToggleButtonForegroundChecked" ResourceKey="OnAccentBrush" />
+            <StaticResource x:Key="ToggleButtonForegroundCheckedPointerOver" ResourceKey="OnAccentBrush" />
+            <StaticResource x:Key="ToggleButtonForegroundCheckedPressed" ResourceKey="OnAccentBrush" />
+            <!-- The color picker (Avalonia.Controls.ColorPicker): its tab strip looks like the pill strip. -->
+            <StaticResource x:Key="ColorViewTabBackgroundBrush" ResourceKey="ControlBrush" />
+            <StaticResource x:Key="ColorViewTabBorderBrush" ResourceKey="ControlBorderBrush" />
             <!-- Disabled controls keep their colors and fade (Controls.axaml), as on Windows. -->
             <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="ControlBrush" />
             <StaticResource x:Key="ButtonBorderBrushDisabled" ResourceKey="ControlBorderBrush" />
@@ -201,6 +281,9 @@
             <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="ControlBrush" />
             <StaticResource x:Key="TextControlBorderBrushDisabled" ResourceKey="ControlBorderBrush" />
             <StaticResource x:Key="TextControlForegroundDisabled" ResourceKey="InkBrush" />
+            <StaticResource x:Key="SliderTrackFillDisabled" ResourceKey="LineStrongBrush" />
+            <StaticResource x:Key="SliderTrackValueFillDisabled" ResourceKey="AccentLineBrush" />
+            <StaticResource x:Key="SliderThumbBackgroundDisabled" ResourceKey="AccentBrush" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 

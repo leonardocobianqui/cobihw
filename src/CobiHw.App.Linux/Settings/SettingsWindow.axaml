@@ -25,29 +25,6 @@
             <Setter Property="Margin" Value="14" />
             <Setter Property="MinHeight" Value="270" />
         </Style>
-        <Style Selector="TextBlock.section">
-            <Setter Property="Margin" Value="0,0,0,8" />
-            <Setter Property="FontSize" Value="14" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-        </Style>
-        <!-- Secondary explanation under a control. -->
-        <Style Selector="TextBlock.hint">
-            <Setter Property="Margin" Value="0,4,0,0" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
-            <Setter Property="TextWrapping" Value="Wrap" />
-        </Style>
-        <Style Selector="TextBlock.error">
-            <Setter Property="Margin" Value="0,4,0,0" />
-            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
-            <Setter Property="TextWrapping" Value="Wrap" />
-        </Style>
-        <!-- Divider between sections. -->
-        <Style Selector="Border.line">
-            <Setter Property="Height" Value="1" />
-            <Setter Property="Margin" Value="0,14" />
-            <Setter Property="Background" Value="{DynamicResource LineBrush}" />
-        </Style>
         <!-- Dot next to a tab name when it has changes not applied; same color as the tab name. -->
         <Style Selector="TextBlock.dot">
             <Setter Property="Margin" Value="4,0,0,0" />

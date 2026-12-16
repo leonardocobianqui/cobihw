@@ -22,14 +22,14 @@ Hover over the widget for details on every item, hidden ones included. The tray 
 
 - Three layouts: full, compact horizontal and compact vertical. Double-click the widget to switch.
 - Always on top, or on the desktop below other windows.
-- Edge snapping, position lock, and click-through (hold a key to interact again).
-- Drag the edges to resize; the content scales instead of getting cropped.
+- Edge snapping, position lock, and click-through.
+- Drag the edges to resize.
 - Pick and reorder items, with usage colors (normal, warning, critical) at thresholds you set.
 - Appearance: background color and transparency, text color and weight, corner and bar rounding, border.
 - Network devices window: IP addresses, gateway, DNS, MAC, link speed and Wi-Fi details per adapter.
-- Internet speed test (Cloudflare) with a gauge, measuring ping, download and upload in turn. The last result stays in the details.
+- Internet speed test (Cloudflare) with a gauge, measuring ping, download and upload in turn.
 - English, Português (Brasil), Español and Русский. Light, dark or automatic theme for the windows and the tray menu.
-- Portable: no installer, and the settings file lives next to the executable.
+- Portable: no installer, all files are contained in a single folder.
 
 ## Download
 
@@ -81,6 +81,7 @@ Tests:
 ```powershell
 dotnet test --project tests/CobiHw.Tests/CobiHw.Tests.csproj
 dotnet test --project tests/CobiHw.Core.Tests/CobiHw.Core.Tests.csproj
+dotnet test --project tests/CobiHw.Presentation.Tests/CobiHw.Presentation.Tests.csproj
 ```
 
 Release packages (PowerShell 7; x64 and x86 zips plus checksums in `publish/<version>`):
