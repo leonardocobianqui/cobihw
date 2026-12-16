@@ -28,6 +28,7 @@ Hover over the widget for details on every item, hidden ones included. The tray 
 - Appearance: background color and transparency, text color and weight, corner and bar rounding, border.
 - Network devices window: IP addresses, gateway, DNS, MAC, link speed and Wi-Fi details per adapter.
 - Internet speed test (Cloudflare) with a gauge, measuring ping, download and upload in turn.
+- Network usage history per day, week, month and year.
 - English, Português (Brasil), Español and Русский. Light, dark or automatic theme for the windows and the tray menu.
 - Portable: no installer, all files are contained in a single folder.
 
