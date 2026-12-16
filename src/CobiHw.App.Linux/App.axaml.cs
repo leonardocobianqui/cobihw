@@ -4,15 +4,22 @@ using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
+using System.ComponentModel;
+using System.Net.NetworkInformation;
 using Avalonia.Threading;
+using CommunityToolkit.Mvvm.Input;
+using CobiHw.App.Linux.Devices;
 using CobiHw.App.Linux.Dialogs;
 using CobiHw.App.Linux.History;
 using CobiHw.App.Linux.Settings;
+using CobiHw.App.Linux.SpeedTest;
 using CobiHw.App.Linux.Tray;
+using CobiHw.Core;
 using CobiHw.Core.Linux;
 using CobiHw.Core.Linux.Network;
 using CobiHw.Core.Network;
 using CobiHw.Presentation;
+using CobiHw.Presentation.Devices;
 using CobiHw.Presentation.History;
 using CobiHw.Presentation.Localization;
 using CobiHw.Presentation.Resources;
@@ -26,9 +33,9 @@ namespace CobiHw.App.Linux;
 /// </summary>
 /// <remarks>
 /// This class is the controller's <see cref="IWidgetHost"/> on Linux, and it opens the app's other windows (settings,
-/// network usage).
-/// What Linux doesn't have yet (About, autostart, monitor choice, FPS) stays out of its <see cref="PlatformFeatures"/> and
-/// answers as absent rather than pretending to work.
+/// appearance editor, speed test, network devices and network usage).
+/// What Linux doesn't have yet (About, autostart, monitor choice, FPS, Wi-Fi details) stays out of its
+/// <see cref="PlatformFeatures"/> and answers as absent rather than pretending to work.
 /// </remarks>
 public partial class App : Application, IWidgetHost
 {
@@ -46,6 +53,9 @@ public partial class App : Application, IWidgetHost
     private WidgetWindow? _window;
     private NetworkUsageWindow? _networkUsageWindow;
     private SettingsWindow? _settingsWindow;
+    private SpeedTestWindow? _speedTestWindow;
+    private NetworkDevicesWindow? _networkDevicesWindow;
+    private NetworkDevicesViewModel? _networkDevicesViewModel;
     private bool _openingSettings;
     private TrayMenu? _tray;
     private bool _exiting;
@@ -56,16 +66,17 @@ public partial class App : Application, IWidgetHost
     // What the Linux app has so far; each feature turns on here as it arrives (autostart comes with the .desktop entry).
     PlatformFeatures IWidgetHost.Features { get; } = new(HostSystem.Linux)
     {
+        SpeedTest = true,
         AppearanceEditor = true,
     };
 
     WidgetPosition? IWidgetHost.Position =>
         _window?.PixelPosition is PixelPoint position ? new WidgetPosition(position.X, position.Y) : null;
 
-    // The settings window and its monitor list come with PR 4b.
+    // Linux can't move the widget between monitors yet (no MonitorChoice), so the settings never name one.
     string? IWidgetHost.CurrentMonitor => null;
 
-    // Autostart comes with PR 4c; until then nothing on Linux offers it, so there's nothing to turn off either.
+    // Autostart comes with the .desktop entry; until then nothing on Linux offers it, so there's nothing to turn off either.
     bool IWidgetHost.StartsWithSystem
     {
         get => false;
@@ -142,7 +153,12 @@ public partial class App : Application, IWidgetHost
         _monitor = new HardwareMonitor(settings.NetworkSession);
         _http = CreateHttpClient();
         var speedTest = new SpeedTestViewModel(new CloudflareSpeedTest(_http), settings.LastSpeedTest);
+        speedTest.Completed += (_, _) => OnSpeedTestCompleted(speedTest);
+        speedTest.Failed += (_, message) => OnSpeedTestFailed(message);
+        speedTest.RunCommand.PropertyChanged += (_, e) => OnSpeedTestCommandChanged(speedTest, e);
         WidgetController controller = _controller = new WidgetController(this, _monitor, store, settings, speedTest);
+        controller.Sampled += (_, snapshot) => UpdateNetworkDevices(snapshot.Network);
+        controller.SettingsApplied += (_, change) => _networkDevicesViewModel?.UpdateSettings(change.After.Network);
 
         _window = new WidgetWindow
         {
@@ -171,14 +187,17 @@ public partial class App : Application, IWidgetHost
         _tray.LockPositionToggled += (_, _) => controller.ChangePositionLock(!settings.PositionLocked);
         _tray.ClickThroughToggled += (_, _) => controller.ChangeClickThrough(!settings.ClickThrough);
         _tray.SettingsRequested += (_, _) => OpenSettingsWindow();
+        _tray.NetworkDevicesRequested += (_, _) => OpenNetworkDevicesWindow();
         _tray.NetworkUsageRequested += (_, _) => OpenNetworkUsageWindow();
+        _tray.SpeedTestRequested += (_, _) => StartSpeedTest(speedTest);
         _tray.ResetNetworkRequested += (_, _) => controller.ResetNetworkSession();
         _tray.ExitRequested += (_, _) => RequestExit();
 
         Instance?.ListenForShowRequests(() => Dispatcher.UIThread.Post(ShowWindow));
         controller.Start();
 
-        // No message window on Linux until the settings window exists (PR 4b); a terminal launch still shows why nothing is saved.
+        // The Windows message says to move the app's folder, which doesn't help here: the settings live in ~/.config. Until
+        // Linux has its own text, a terminal launch shows the folder and why nothing is saved.
         if (store.Access == SettingsAccess.FolderNotWritable)
         {
             Console.Error.WriteLine($"{LinuxProfile.SettingsFolder}: {Strings.Settings_FolderReadOnly}");
@@ -399,6 +418,130 @@ public partial class App : Application, IWidgetHost
         }
 
         _controller?.ClearNetworkHistory();
+    }
+
+    // The list reloads whenever the kernel reports an address or connectivity change, and the traffic follows each reading.
+    // Wi-Fi details aren't read on Linux yet, so a Wi-Fi device says they're unavailable.
+    private void OpenNetworkDevicesWindow()
+    {
+        if (_networkDevicesWindow is not null)
+        {
+            _networkDevicesWindow.Activate();
+            return;
+        }
+
+        if (_http is not HttpClient http || _controller is not WidgetController controller)
+        {
+            return;
+        }
+
+        var viewModel = new NetworkDevicesViewModel(
+            controller.Settings.Network,
+            () => new NetworkDevices().List(),
+            _ => WifiStatus.Unavailable,
+            cancellationToken => PublicAddress.FetchAsync(http, cancellationToken));
+        var window = new NetworkDevicesWindow { DataContext = viewModel };
+        window.UsageRequested += (_, _) => OpenNetworkUsageWindow();
+
+        _networkDevicesViewModel = viewModel;
+        _networkDevicesWindow = window;
+        NetworkChange.NetworkAddressChanged += OnNetworkAddressChanged;
+        NetworkChange.NetworkAvailabilityChanged += OnNetworkAvailabilityChanged;
+        window.Closed += (_, _) =>
+        {
+            NetworkChange.NetworkAddressChanged -= OnNetworkAddressChanged;
+            NetworkChange.NetworkAvailabilityChanged -= OnNetworkAvailabilityChanged;
+            viewModel.Dispose();
+            _networkDevicesViewModel = null;
+            _networkDevicesWindow = null;
+        };
+        window.Show();
+        window.Activate();
+        ReloadNetworkDevices();
+    }
+
+    // .NET raises these on a thread of its own.
+    private void OnNetworkAddressChanged(object? sender, EventArgs e) => Dispatcher.UIThread.Post(ReloadNetworkDevices);
+
+    private void OnNetworkAvailabilityChanged(object? sender, NetworkAvailabilityEventArgs e) => Dispatcher.UIThread.Post(ReloadNetworkDevices);
+
+    private async void ReloadNetworkDevices()
+    {
+        if (_networkDevicesViewModel is NetworkDevicesViewModel viewModel)
+        {
+            await viewModel.ReloadAsync();
+        }
+    }
+
+    private async void UpdateNetworkDevices(NetworkSnapshot traffic)
+    {
+        if (_networkDevicesViewModel is NetworkDevicesViewModel viewModel)
+        {
+            await viewModel.UpdateAsync(traffic);
+        }
+    }
+
+    // From the tray: starts a test, or shows the one already running (its window may have been closed).
+    private void StartSpeedTest(SpeedTestViewModel speedTest)
+    {
+        if (speedTest.RunCommand.IsRunning)
+        {
+            OpenSpeedTestWindow(speedTest);
+        }
+        else if (speedTest.RunCommand.CanExecute(null))
+        {
+            speedTest.RunCommand.Execute(null);
+        }
+    }
+
+    // Updates the tray item while a test runs, and opens the speed test window when one starts, wherever it was started
+    // (widget, tray or settings).
+    private void OnSpeedTestCommandChanged(SpeedTestViewModel speedTest, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(IAsyncRelayCommand.IsRunning))
+        {
+            return;
+        }
+
+        _tray?.SetSpeedTestRunning(speedTest.RunCommand.IsRunning);
+
+        if (speedTest.RunCommand.IsRunning)
+        {
+            OpenSpeedTestWindow(speedTest);
+        }
+    }
+
+    // Closing the window only hides the test, which keeps running; "Cancel test" is what stops it.
+    private void OpenSpeedTestWindow(SpeedTestViewModel speedTest)
+    {
+        if (_speedTestWindow is not null)
+        {
+            _speedTestWindow.Activate();
+            return;
+        }
+
+        var window = new SpeedTestWindow { DataContext = speedTest };
+        _speedTestWindow = window;
+        window.Closed += (_, _) => _speedTestWindow = null;
+        window.Show();
+        window.Activate();
+    }
+
+    // The controller saves the result; a notification shows only when the speed test window was closed and can't show it.
+    private async void OnSpeedTestCompleted(SpeedTestViewModel speedTest)
+    {
+        if (_speedTestWindow is null)
+        {
+            await DesktopNotifications.ShowAsync(Strings.SpeedTest_Title, $"{speedTest.ResultText}\n{speedTest.LatencyText}", isError: false);
+        }
+    }
+
+    private async void OnSpeedTestFailed(string message)
+    {
+        if (_speedTestWindow is null)
+        {
+            await DesktopNotifications.ShowAsync(Strings.SpeedTest_Title, message, isError: true);
+        }
     }
 
     // Stops the loops, saves the settings and releases resources.

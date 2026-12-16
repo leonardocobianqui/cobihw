@@ -1457,8 +1457,8 @@
     <comment>Widget text on Linux when the system disk can't be read; same form as Disk_SystemNotFound</comment>
   </data>
   <data name="Network_DevicesHintLinux" xml:space="preserve">
-    <value>Checked devices can be the default one, the one the widget shows. The total ignores VPNs so the same traffic isn't counted twice.</value>
-    <comment>Hint under the device list on Linux, which has no Network devices window yet</comment>
+    <value>Checked devices appear in Network devices (panel icon menu). The total ignores VPNs so the same traffic isn't counted twice.</value>
+    <comment>Hint under the device list on Linux, where the tray icon sits in the desktop's panel</comment>
   </data>
   <data name="Network_PingHintLinux" xml:space="preserve">
     <value>cobihw uses this address only for the ping test (like running ping 8.8.8.8 in a terminal).

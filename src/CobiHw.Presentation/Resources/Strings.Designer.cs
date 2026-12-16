@@ -3233,7 +3233,7 @@ namespace CobiHw.Presentation.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Checked devices can be the default one, the one the widget shows. The total ignores VPNs so the same traffic isn't counted twice..
+        ///   Looks up a localized string similar to Checked devices appear in Network devices (panel icon menu). The total ignores VPNs so the same traffic isn't counted twice..
         /// </summary>
         public static string Network_DevicesHintLinux {
             get {

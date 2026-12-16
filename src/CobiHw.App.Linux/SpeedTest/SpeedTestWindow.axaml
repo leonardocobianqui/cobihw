@@ -1,0 +1,139 @@
+<!--
+    Speed test window: phases, gauge and result, the same as WPF's SpeedTestWindow.xaml over the same SpeedTestViewModel.
+    It opens whenever a test starts; closing it doesn't stop the test.
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:CobiHw.App.Linux.Localization"
+        xmlns:pres="using:CobiHw.Presentation"
+        xmlns:speed="using:CobiHw.App.Linux.SpeedTest"
+        x:Class="CobiHw.App.Linux.SpeedTest.SpeedTestWindow"
+        x:DataType="pres:SpeedTestViewModel"
+        Classes="app"
+        Title="{loc:Text SpeedTest_Title}"
+        Icon="avares://cobihw/Assets/icon.png"
+        Width="420"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Styles>
+        <!-- Steps: a pill per phase. The running one has the phase color, finished ones a check mark. -->
+        <Style Selector="Border.step">
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Margin" Value="4,0" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+        </Style>
+        <Style Selector="Border.step TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+        </Style>
+        <Style Selector="Border.step.active">
+            <Setter Property="BorderBrush" Value="{DynamicResource DownloadBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        </Style>
+        <Style Selector="Border.step.active TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Border.card.active">
+            <Setter Property="BorderBrush" Value="{DynamicResource DownloadBrush}" />
+        </Style>
+        <!-- After the "active" rules, which it overrides. -->
+        <Style Selector="Border.step.active.upload, Border.card.active.upload">
+            <Setter Property="BorderBrush" Value="{DynamicResource UploadBrush}" />
+        </Style>
+        <!-- A check mark drawn as a path, so it doesn't depend on a symbol font. -->
+        <Style Selector="Path.check">
+            <Setter Property="Width" Value="10" />
+            <Setter Property="Height" Value="8" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Stretch" Value="Uniform" />
+            <Setter Property="Stroke" Value="{DynamicResource InkMutedBrush}" />
+            <Setter Property="StrokeThickness" Value="1.5" />
+            <Setter Property="Data" Value="M0,4 L3.5,7.5 L10,0" />
+        </Style>
+        <!-- Blue for the download, orange for the upload. -->
+        <Style Selector="speed|SpeedGauge">
+            <Setter Property="Fill" Value="{DynamicResource DownloadBrush}" />
+        </Style>
+        <Style Selector="speed|SpeedGauge.uploading">
+            <Setter Property="Fill" Value="{DynamicResource UploadBrush}" />
+        </Style>
+    </Window.Styles>
+
+    <ContentControl Classes="backdrop">
+        <StackPanel Margin="24,12,24,24">
+            <!-- Steps: Ping, Download, Upload. -->
+            <ItemsControl HorizontalAlignment="Center" ItemsSource="{Binding Phases}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="pres:SpeedTestPhase">
+                        <Border Classes="step"
+                                Classes.active="{Binding State, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static pres:SpeedTestPhaseState.Active}}"
+                                Classes.upload="{Binding IsUpload}">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path Classes="check" IsVisible="{Binding State, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static pres:SpeedTestPhaseState.Done}}" />
+                                <TextBlock Text="{Binding Name}" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Gauge with the number and unit in the middle. -->
+            <Grid Width="260" Height="226" Margin="0,16,0,0" HorizontalAlignment="Center">
+                <speed:SpeedGauge Track="{DynamicResource GaugeTrackBrush}"
+                                  Needle="{DynamicResource InkBrush}"
+                                  Label="{DynamicResource InkMutedBrush}"
+                                  Classes.uploading="{Binding IsUploading}"
+                                  Value="{Binding GaugeMegabits}" />
+                <StackPanel Margin="0,148,0,0" HorizontalAlignment="Center" VerticalAlignment="Top">
+                    <TextBlock HorizontalAlignment="Center" FontSize="36" FontWeight="SemiBold" Text="{Binding GaugeValueText}" />
+                    <TextBlock HorizontalAlignment="Center" Foreground="{DynamicResource InkMutedBrush}" Text="{Binding GaugeUnitText}" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Current step, the error, or when the result was measured. -->
+            <TextBlock Margin="0,12,0,0" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                       Foreground="{DynamicResource InkMutedBrush}" Text="{Binding WindowStatusText}" />
+
+            <!-- Cards: each phase's result once it's done; the running one has the phase color. -->
+            <ItemsControl Margin="-4,16,-4,0" ItemsSource="{Binding Phases}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="3" Rows="1" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="pres:SpeedTestPhase">
+                        <Border Classes="card" Margin="4,0"
+                                Classes.active="{Binding State, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static pres:SpeedTestPhaseState.Active}}"
+                                Classes.upload="{Binding IsUpload}">
+                            <StackPanel>
+                                <TextBlock FontSize="12" Foreground="{DynamicResource InkMutedBrush}" Text="{Binding Name}" />
+                                <TextBlock FontSize="17" FontWeight="SemiBold" Text="{Binding ValueText}" />
+                                <TextBlock Height="16" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" Text="{Binding DetailText}" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Test now / Cancel test. -->
+            <Panel Margin="0,20,0,0" HorizontalAlignment="Center">
+                <Button MinWidth="160" Classes="primary" Content="{loc:Text Network_TestNow}" Command="{Binding RunCommand}" IsVisible="{Binding IsIdle}" />
+                <Button MinWidth="160" Content="{loc:Text Network_CancelTest}" Command="{Binding RunCancelCommand}" IsVisible="{Binding IsTesting}" />
+            </Panel>
+        </StackPanel>
+    </ContentControl>
+</Window>
