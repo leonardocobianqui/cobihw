@@ -32,10 +32,14 @@ internal sealed class TrayMenu : IDisposable
     private readonly NativeMenuItem _snapToEdgesItem;
     private readonly NativeMenuItem _lockPositionItem;
     private readonly NativeMenuItem _clickThroughItem;
+    private readonly NativeMenuItem _networkMenu;
+    private readonly NativeMenuItem _networkDevicesItem;
     private readonly NativeMenuItem _networkUsageItem;
+    private readonly NativeMenuItem _speedTestItem;
     private readonly NativeMenuItem _resetNetworkItem;
     private readonly NativeMenuItem _settingsItem;
     private readonly NativeMenuItem _exitItem;
+    private bool _speedTestRunning;
 
     /// <summary>Creates the icon and its menu and shows it in the tray of <paramref name="application"/>.</summary>
     /// <param name="application">Application that owns the tray icon.</param>
@@ -50,11 +54,14 @@ internal sealed class TrayMenu : IDisposable
         _snapToEdgesItem = Item(MenuItemToggleType.CheckBox, () => SnapToEdgesToggled?.Invoke(this, EventArgs.Empty));
         _lockPositionItem = Item(MenuItemToggleType.CheckBox, () => LockPositionToggled?.Invoke(this, EventArgs.Empty));
         _clickThroughItem = Item(MenuItemToggleType.CheckBox, () => ClickThroughToggled?.Invoke(this, EventArgs.Empty));
+        _networkDevicesItem = Item(MenuItemToggleType.None, () => NetworkDevicesRequested?.Invoke(this, EventArgs.Empty));
         _networkUsageItem = Item(MenuItemToggleType.None, () => NetworkUsageRequested?.Invoke(this, EventArgs.Empty));
+        _speedTestItem = Item(MenuItemToggleType.None, () => SpeedTestRequested?.Invoke(this, EventArgs.Empty));
         _resetNetworkItem = Item(MenuItemToggleType.None, () => ResetNetworkRequested?.Invoke(this, EventArgs.Empty));
         _settingsItem = Item(MenuItemToggleType.None, () => SettingsRequested?.Invoke(this, EventArgs.Empty));
         _exitItem = Item(MenuItemToggleType.None, () => ExitRequested?.Invoke(this, EventArgs.Empty));
         _layoutMenu = new NativeMenuItem { Menu = new NativeMenu { _fullLayoutItem, _horizontalLayoutItem, _verticalLayoutItem } };
+        _networkMenu = new NativeMenuItem { Menu = new NativeMenu { _networkDevicesItem, _networkUsageItem, _speedTestItem, _resetNetworkItem } };
 
         var menu = new NativeMenu
         {
@@ -68,8 +75,7 @@ internal sealed class TrayMenu : IDisposable
             _lockPositionItem,
             _clickThroughItem,
             new NativeMenuItemSeparator(),
-            _networkUsageItem,
-            _resetNetworkItem,
+            _networkMenu,
             new NativeMenuItemSeparator(),
             _settingsItem,
             new NativeMenuItemSeparator(),
@@ -110,8 +116,14 @@ internal sealed class TrayMenu : IDisposable
     /// <summary>"Settings" was clicked.</summary>
     public event EventHandler? SettingsRequested;
 
+    /// <summary>"Network devices" was clicked.</summary>
+    public event EventHandler? NetworkDevicesRequested;
+
     /// <summary>"Network usage" was clicked.</summary>
     public event EventHandler? NetworkUsageRequested;
+
+    /// <summary>"Test internet speed" was clicked: starts a test, or shows the one running.</summary>
+    public event EventHandler? SpeedTestRequested;
 
     /// <summary>"Reset network" was clicked.</summary>
     public event EventHandler? ResetNetworkRequested;
@@ -132,7 +144,10 @@ internal sealed class TrayMenu : IDisposable
         _snapToEdgesItem.Header = Strings.Tray_SnapToEdges;
         _lockPositionItem.Header = Strings.Tray_LockPosition;
         _clickThroughItem.Header = Strings.Tray_ClickThrough;
+        _networkMenu.Header = Strings.Tray_Network;
+        _networkDevicesItem.Header = Strings.Tray_NetworkDevices;
         _networkUsageItem.Header = Strings.Tray_NetworkUsage;
+        _speedTestItem.Header = _speedTestRunning ? Strings.Tray_SpeedTestRunning : Strings.Tray_SpeedTest;
         _settingsItem.Header = Strings.Tray_Settings;
         _resetNetworkItem.Header = Strings.Tray_ResetNetwork;
         _exitItem.Header = Strings.Tray_Exit;
@@ -152,6 +167,14 @@ internal sealed class TrayMenu : IDisposable
         _snapToEdgesItem.IsChecked = settings.SnapToEdges;
         _lockPositionItem.IsChecked = settings.PositionLocked;
         _clickThroughItem.IsChecked = settings.ClickThrough;
+    }
+
+    /// <summary>Changes the "Test internet speed" text while a test runs; the item then shows the running test.</summary>
+    /// <param name="running">True while testing.</param>
+    public void SetSpeedTestRunning(bool running)
+    {
+        _speedTestRunning = running;
+        ApplyTexts();
     }
 
     /// <summary>Sets the tooltip; some desktops don't show tray tooltips at all, so nothing depends on it.</summary>

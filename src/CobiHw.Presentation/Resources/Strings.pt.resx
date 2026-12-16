@@ -1104,7 +1104,7 @@ O recurso "Travar posição e tamanho" (menu do ícone) impede mudanças.</value
     <value>do sistema (não encontrado)</value>
   </data>
   <data name="Network_DevicesHintLinux" xml:space="preserve">
-    <value>Os dispositivos marcados podem ser o padrão, o que o widget mostra. A soma do consumo ignora as VPNs para não contar o mesmo tráfego duas vezes.</value>
+    <value>Os dispositivos marcados aparecem em Dispositivos de rede (menu do ícone no painel). A soma do consumo ignora as VPNs para não contar o mesmo tráfego duas vezes.</value>
   </data>
   <data name="Network_PingHintLinux" xml:space="preserve">
     <value>O cobihw utiliza o IP apenas para fazer o teste de ping (ping 8.8.8.8 no terminal, por exemplo).

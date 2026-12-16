@@ -1,0 +1,90 @@
+<!--
+    Network devices window: the same as WPF's NetworkDevicesWindow.xaml over the same NetworkDevicesViewModel. One row per
+    monitored device on the left, its details on the right, and the public IP lookup in the footer.
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:CobiHw.App.Linux.Localization"
+        xmlns:devices="using:CobiHw.Presentation.Devices"
+        x:Class="CobiHw.App.Linux.Devices.NetworkDevicesWindow"
+        x:DataType="devices:NetworkDevicesViewModel"
+        Classes="app"
+        Title="{loc:Text NetworkDevices_Title}"
+        Icon="avares://cobihw/Assets/icon.png"
+        Width="760"
+        Height="600"
+        MinWidth="600"
+        MinHeight="400"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.DataTemplates>
+        <!-- Label and value; the row hides while the value is empty. -->
+        <DataTemplate DataType="devices:DetailRow">
+            <Grid Margin="0,3" IsVisible="{Binding HasValue}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Margin="0,0,16,0" Foreground="{DynamicResource InkMutedBrush}" Text="{Binding Label}" />
+                <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="{Binding Value}" />
+            </Grid>
+        </DataTemplate>
+    </Window.DataTemplates>
+
+    <ContentControl Classes="backdrop">
+        <DockPanel>
+            <!-- Footer band: public IP lookup, the usage history and Close. -->
+            <Border DockPanel.Dock="Bottom" Classes="footer">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" MinWidth="90" Margin="8,0,0,0" VerticalAlignment="Top" IsCancel="True" Content="{loc:Text Settings_Close}" Click="OnCloseClick" />
+                    <Button DockPanel.Dock="Right" VerticalAlignment="Top" Content="{loc:Text NetworkDevices_Usage}" Click="OnUsageClick" />
+                    <StackPanel Margin="0,0,12,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock VerticalAlignment="Center" Text="{loc:Text PublicIp_Label}" />
+                            <TextBlock Margin="8,0,12,0" VerticalAlignment="Center" FontWeight="SemiBold" Text="{Binding PublicAddressText}" />
+                            <Button Content="{loc:Text PublicIp_Discover}" Command="{Binding DiscoverPublicAddressCommand}" />
+                        </StackPanel>
+                        <TextBlock Classes="hint" Text="{loc:Text PublicIp_Hint}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <DockPanel Margin="12">
+                <!-- Loading and "no devices" messages. -->
+                <TextBlock DockPanel.Dock="Top" Classes="hint" Text="{loc:Text NetworkDevices_Loading}" IsVisible="{Binding IsLoading}" />
+                <TextBlock DockPanel.Dock="Top" Classes="hint" Text="{loc:Text NetworkDevices_None}" IsVisible="{Binding HasNoTabs}" />
+
+                <Grid ColumnDefinitions="200,*" IsVisible="{Binding HasTabs}">
+                    <!-- Device list. -->
+                    <ListBox Classes="rows" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="devices:NetworkDeviceTabViewModel">
+                                <StackPanel Margin="0,2" ToolTip.Tip="{Binding AdapterName}">
+                                    <TextBlock TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+                                    <TextBlock FontSize="11" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource InkMutedBrush}" Text="{Binding AdapterName}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <!-- Details of the selected device, with the Wi-Fi section below. Windows' button for its Location
+                         settings has no counterpart: Linux never asks for a permission to read Wi-Fi. -->
+                    <Border Grid.Column="1" Margin="12,0,0,0" Padding="0" Classes="card">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="14,14,30,14" Grid.IsSharedSizeScope="True" DataContext="{Binding SelectedTab}"
+                                        x:DataType="devices:NetworkDeviceTabViewModel">
+                                <ItemsControl ItemsSource="{Binding Rows}" />
+                                <StackPanel IsVisible="{Binding IsWifi}">
+                                    <Border Classes="line" Margin="0,12" />
+                                    <TextBlock Margin="0,0,0,6" FontWeight="SemiBold" Text="{loc:Text Wifi_Section}" />
+                                    <ItemsControl ItemsSource="{Binding WifiRows}" IsVisible="{Binding ShowWifiRows}" />
+                                    <TextBlock TextWrapping="Wrap" Text="{Binding WifiMessage}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </DockPanel>
+        </DockPanel>
+    </ContentControl>
+</Window>
