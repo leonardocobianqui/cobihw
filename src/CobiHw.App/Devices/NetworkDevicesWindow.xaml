@@ -46,10 +46,11 @@
     </Window.Resources>
 
     <DockPanel>
-        <!-- Footer band: public IP lookup and Close. -->
+        <!-- Footer band: public IP lookup, the usage history and Close. -->
         <Border DockPanel.Dock="Bottom" Padding="12,12,12,16" Style="{DynamicResource FooterBand}">
             <DockPanel>
-                <Button DockPanel.Dock="Right" MinWidth="90" Padding="10,4" VerticalAlignment="Top" IsCancel="True" Content="{loc:Text Settings_Close}" Click="OnCloseClick" />
+                <Button DockPanel.Dock="Right" MinWidth="90" Margin="8,0,0,0" Padding="10,4" VerticalAlignment="Top" IsCancel="True" Content="{loc:Text Settings_Close}" Click="OnCloseClick" />
+                <Button DockPanel.Dock="Right" Padding="10,4" VerticalAlignment="Top" Content="{loc:Text NetworkDevices_Usage}" Click="OnUsageClick" />
                 <StackPanel Margin="0,0,12,0">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock VerticalAlignment="Center" Text="{loc:Text PublicIp_Label}" />

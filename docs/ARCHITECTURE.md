@@ -112,7 +112,8 @@ Settings are also flushed every minute and on exit, skipping unchanged state.
 - **Days:** usage goes to the day of the local clock when it's handed over, every second, so only the bytes from while the app was closed land on a later day.
 - **Consistency:** on save, `CheckpointNetwork()` returns the session and the usage up to it under the monitor's lock, and the history is written only after the settings. A crash can lose the last minute, but never counts the same bytes twice.
 - **File:** `cobihw.history.json`, next to the settings, with the same profiles. A file busy at start is read on the next save and added to what was recorded meanwhile. A profile whose history can't be read is copied to `.invalid` before it's overwritten.
-- **Export:** `HistoryExport` writes CSV (one row per day for the total and per device, UTF-8 with BOM, the system's list separator, byte counts as whole numbers) and JSON (the history without the computer and user).
+- **Export:** `HistoryExport` writes CSV (one row per day for the total and per device, UTF-8 with BOM, the system's list separator, byte counts as whole numbers) and JSON (the history without the computer and user). The separator comes from `Localizer.RegionalFormat`, the regional format captured at startup, because the app replaces `CurrentCulture` with its own language.
+- **Window:** `WidgetController.OpenNetworkUsage()` creates a `NetworkUsageViewModel` that follows every reading until `CloseNetworkUsage()`. Rows are updated in place, so the list keeps its scroll position; the received and sent bars share one scale, the largest value in the table. The app owns only the dialogs: where to save, and what to do before clearing.
 
 ## Widget window
 
@@ -194,7 +195,7 @@ src/CobiHw.Core.Linux/
   Readers/      CPU, RAM, GPU, disk, network and battery from /proc and /sys
 src/CobiHw.Presentation/
   Settings/     Settings model, file store and the settings view models
-  History/      Network usage history, its file and export
+  History/      Network usage history, its file, export and window state
   Devices/      Network devices view models
   About/        About view model and update check
   Tray/         Tray tooltip
@@ -203,6 +204,7 @@ src/CobiHw.Presentation/
 src/CobiHw.App/
   Settings/     Settings and appearance windows, Windows user profile
   Devices/      Network devices window
+  History/      Network usage window
   About/        About window
   Themes/       Colors and control styles
   Tray/         Tray icon and menu

@@ -9,7 +9,8 @@ using CobiHw.Presentation.Resources;
 namespace CobiHw.App;
 
 /// <summary>
-/// The app's message box: the same buttons and results as the Windows one (<see cref="MessageBox"/>), with the app's look, theme and language.
+/// The app's message box: the same buttons and results as the Windows one (<see cref="MessageBox"/>), with the app's look, theme and language,
+/// or buttons with texts of their own when Yes and No would be vague.
 /// Paragraphs of the text are separated by a blank line; lines inside a paragraph (a list) stay together.
 /// </summary>
 public partial class MessageWindow : Window
@@ -17,11 +18,12 @@ public partial class MessageWindow : Window
     private static readonly string[] ParagraphBreaks = ["\r\n\r\n", "\n\n"];
 
     private readonly MessageBoxImage _image;
-    private readonly MessageBoxResult _closeResult;
     private readonly string _copyText;
-    private MessageBoxResult? _result;
+    // Index of the button pressed; null when the window closed by Esc or the X.
+    private int? _chosen;
 
-    private MessageWindow(Window? owner, string caption, string text, MessageBoxButton buttons, MessageBoxImage image, string? note)
+    // The first button is the default; the last answers Esc and the X.
+    private MessageWindow(Window? owner, string caption, string text, IReadOnlyList<string> labels, MessageBoxImage image, string? note)
     {
         WindowTheme.Apply(this, WindowTheme.Current);
         InitializeComponent();
@@ -58,27 +60,17 @@ public partial class MessageWindow : Window
             Body.Children.Add(new TextBlock { Style = (Style)Resources["Note"], Text = note });
         }
 
-        // Esc and the X answer like the Windows message box: Cancel when there is one, otherwise No, otherwise OK.
-        (MessageBoxResult Result, string Label)[] choices = buttons switch
+        for (int i = 0; i < labels.Count; i++)
         {
-            MessageBoxButton.OKCancel => [(MessageBoxResult.OK, Strings.Common_Ok), (MessageBoxResult.Cancel, Strings.Common_Cancel)],
-            MessageBoxButton.YesNo => [(MessageBoxResult.Yes, Strings.Common_Yes), (MessageBoxResult.No, Strings.Common_No)],
-            MessageBoxButton.YesNoCancel => [(MessageBoxResult.Yes, Strings.Common_Yes), (MessageBoxResult.No, Strings.Common_No), (MessageBoxResult.Cancel, Strings.Common_Cancel)],
-            _ => [(MessageBoxResult.OK, Strings.Common_Ok)],
-        };
-        _closeResult = choices[^1].Result;
-
-        for (int i = 0; i < choices.Length; i++)
-        {
-            MessageBoxResult result = choices[i].Result;
+            int index = i;
             var button = new Button
             {
                 MinWidth = 80,
                 Padding = new Thickness(10, 4, 10, 4),
                 Margin = new Thickness(i == 0 ? 0 : 8, 0, 0, 0),
-                Content = choices[i].Label,
+                Content = labels[i],
                 IsDefault = i == 0,
-                IsCancel = result == _closeResult,
+                IsCancel = i == labels.Count - 1,
             };
 
             // The first button is the primary one: Enter presses it, it has the focus, and a screen reader reads the message with it.
@@ -91,7 +83,7 @@ public partial class MessageWindow : Window
 
             button.Click += (_, _) =>
             {
-                _result = result;
+                _chosen = index;
                 Close();
             };
             ButtonPanel.Children.Add(button);
@@ -111,9 +103,31 @@ public partial class MessageWindow : Window
     /// <returns>The button pressed; Esc and the X give Cancel, otherwise No, otherwise OK.</returns>
     public static MessageBoxResult Show(Window? owner, string caption, string text, MessageBoxButton buttons, MessageBoxImage image, string? note = null)
     {
-        var window = new MessageWindow(owner, caption, text, buttons, image, note);
+        // Esc and the X answer like the Windows message box: Cancel when there is one, otherwise No, otherwise OK.
+        (MessageBoxResult Result, string Label)[] choices = buttons switch
+        {
+            MessageBoxButton.OKCancel => [(MessageBoxResult.OK, Strings.Common_Ok), (MessageBoxResult.Cancel, Strings.Common_Cancel)],
+            MessageBoxButton.YesNo => [(MessageBoxResult.Yes, Strings.Common_Yes), (MessageBoxResult.No, Strings.Common_No)],
+            MessageBoxButton.YesNoCancel => [(MessageBoxResult.Yes, Strings.Common_Yes), (MessageBoxResult.No, Strings.Common_No), (MessageBoxResult.Cancel, Strings.Common_Cancel)],
+            _ => [(MessageBoxResult.OK, Strings.Common_Ok)],
+        };
+
+        return choices[Show(owner, caption, text, [.. choices.Select(choice => choice.Label)], image, note)].Result;
+    }
+
+    /// <summary>Shows the message with buttons named after what they do, and waits for the answer.</summary>
+    /// <param name="owner">Window it belongs to and opens over; null for messages without one.</param>
+    /// <param name="caption">Title bar text.</param>
+    /// <param name="text">Message; a blank line separates paragraphs.</param>
+    /// <param name="choices">Button texts, left to right. The first is the default (Enter); the last is what Esc and the X answer, so it should be the safe one.</param>
+    /// <param name="image">Kind of message; it picks the Windows sound.</param>
+    /// <param name="note">Extra information under the message, in a smaller and muted text.</param>
+    /// <returns>Index of the button pressed; the last one for Esc and the X.</returns>
+    public static int Show(Window? owner, string caption, string text, IReadOnlyList<string> choices, MessageBoxImage image, string? note = null)
+    {
+        var window = new MessageWindow(owner, caption, text, choices, image, note);
         window.ShowDialog();
-        return window._result ?? window._closeResult;
+        return window._chosen ?? choices.Count - 1;
     }
 
     // Ctrl+C copies the title and the text, as in the Windows message box. Another app may be holding the clipboard; then nothing is copied.

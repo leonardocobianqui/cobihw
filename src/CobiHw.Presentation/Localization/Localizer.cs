@@ -38,6 +38,15 @@ public sealed class Localizer : INotifyPropertyChanged
     /// <summary>The single instance the whole app shares.</summary>
     public static Localizer Instance { get; } = new();
 
+    /// <summary>
+    /// The system's regional format (numbers, dates, list separator) with the user's own changes, as it was at startup.
+    /// </summary>
+    /// <remarks>
+    /// <see cref="SetLanguage"/> replaces <see cref="CultureInfo.CurrentCulture"/> with the app language, but files other
+    /// programs open, such as a CSV for Excel, must follow the system's format, which can differ from the app language.
+    /// </remarks>
+    public static CultureInfo RegionalFormat { get; } = CultureInfo.CurrentCulture;
+
     /// <summary>Culture used for texts, numbers and dates.</summary>
     public CultureInfo Culture { get; private set; }
 

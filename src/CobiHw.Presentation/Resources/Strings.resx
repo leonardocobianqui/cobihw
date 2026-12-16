@@ -1292,4 +1292,140 @@
     <value>{0} GB/s</value>
     <comment>{0} = number already formatted (from 1000 MB/s)</comment>
   </data>
+  <data name="Tray_NetworkUsage" xml:space="preserve">
+    <value>Network usage</value>
+    <comment>Tray icon menu, under Network</comment>
+  </data>
+  <data name="NetworkUsage_Title" xml:space="preserve">
+    <value>Network usage</value>
+    <comment>Window title</comment>
+  </data>
+  <data name="NetworkUsage_Device" xml:space="preserve">
+    <value>Device</value>
+    <comment>Label of the device list</comment>
+  </data>
+  <data name="NetworkUsage_Total" xml:space="preserve">
+    <value>Total (physical adapters)</value>
+    <comment>Device list choice for the widget total; also the device name of the total's rows in a CSV export</comment>
+  </data>
+  <data name="NetworkUsage_TotalHint" xml:space="preserve">
+    <value>Physical adapters, as in the widget. VPNs and tunnels are left out because their traffic already goes through a physical adapter.</value>
+    <comment>Tooltip of the device list</comment>
+  </data>
+  <data name="NetworkUsage_Session" xml:space="preserve">
+    <value>Current session</value>
+    <comment>Summary card</comment>
+  </data>
+  <data name="NetworkUsage_Today" xml:space="preserve">
+    <value>Today</value>
+    <comment>Summary card</comment>
+  </data>
+  <data name="NetworkUsage_Day" xml:space="preserve">
+    <value>Day</value>
+    <comment>Tab</comment>
+  </data>
+  <data name="NetworkUsage_Week" xml:space="preserve">
+    <value>Week</value>
+    <comment>Tab</comment>
+  </data>
+  <data name="NetworkUsage_Month" xml:space="preserve">
+    <value>Month</value>
+    <comment>Tab</comment>
+  </data>
+  <data name="NetworkUsage_Year" xml:space="preserve">
+    <value>Year</value>
+    <comment>Tab</comment>
+  </data>
+  <data name="NetworkUsage_Period" xml:space="preserve">
+    <value>Period</value>
+    <comment>Column header</comment>
+  </data>
+  <data name="NetworkUsage_Received" xml:space="preserve">
+    <value>↓ Received</value>
+    <comment>Column header</comment>
+  </data>
+  <data name="NetworkUsage_Sent" xml:space="preserve">
+    <value>↑ Sent</value>
+    <comment>Column header</comment>
+  </data>
+  <data name="NetworkUsage_TotalColumn" xml:space="preserve">
+    <value>Total</value>
+    <comment>Column header: received plus sent</comment>
+  </data>
+  <data name="NetworkUsage_DayLabel" xml:space="preserve">
+    <value>{0}, {1}</value>
+    <comment>{0} = abbreviated day name, {1} = short date</comment>
+  </data>
+  <data name="NetworkUsage_WeekLabel" xml:space="preserve">
+    <value>Week {0} · {1} – {2}</value>
+    <comment>{0} = ISO week number, {1} = Monday, {2} = Sunday (short dates)</comment>
+  </data>
+  <data name="NetworkUsage_Since" xml:space="preserve">
+    <value>Since {0} · counts while cobihw is open</value>
+    <comment>Footer; {0} = first day recorded (short date)</comment>
+  </data>
+  <data name="NetworkUsage_Empty" xml:space="preserve">
+    <value>Usage is recorded while cobihw is open. Come back later to see it by day, week, month and year.</value>
+    <comment>Shown instead of the table before anything is recorded</comment>
+  </data>
+  <data name="NetworkUsage_Export" xml:space="preserve">
+    <value>Export…</value>
+    <comment>Button; opens the save dialog</comment>
+  </data>
+  <data name="NetworkUsage_Clear" xml:space="preserve">
+    <value>Clear history…</value>
+    <comment>Button; asks before clearing</comment>
+  </data>
+  <data name="NetworkUsage_FileName" xml:space="preserve">
+    <value>cobihw-network-usage-{0}</value>
+    <comment>Suggested export file name, without extension; {0} = today as yyyy-MM-dd</comment>
+  </data>
+  <data name="NetworkUsage_FilterCsv" xml:space="preserve">
+    <value>CSV spreadsheet (*.csv)</value>
+    <comment>File type in the save dialog</comment>
+  </data>
+  <data name="NetworkUsage_FilterJson" xml:space="preserve">
+    <value>JSON (*.json)</value>
+    <comment>File type in the save dialog</comment>
+  </data>
+  <data name="NetworkUsage_ExportFailed" xml:space="preserve">
+    <value>Could not save {0}. Check that the folder exists and that you can write to it.</value>
+    <comment>{0} = file path</comment>
+  </data>
+  <data name="NetworkUsage_ClearQuestion" xml:space="preserve">
+    <value>Erase the whole network usage history of this computer?</value>
+    <comment>Question before clearing</comment>
+  </data>
+  <data name="NetworkUsage_ClearNote" xml:space="preserve">
+    <value>This can't be undone. Export first to keep a copy.</value>
+    <comment>Note under the question</comment>
+  </data>
+  <data name="NetworkUsage_ExportAndClear" xml:space="preserve">
+    <value>Export and clear</value>
+    <comment>Button; saves a copy, then clears</comment>
+  </data>
+  <data name="NetworkUsage_ClearWithoutExport" xml:space="preserve">
+    <value>Clear without exporting</value>
+    <comment>Button</comment>
+  </data>
+  <data name="NetworkDevices_Usage" xml:space="preserve">
+    <value>Usage history</value>
+    <comment>Button in the network devices window; opens the network usage window</comment>
+  </data>
+  <data name="Csv_Date" xml:space="preserve">
+    <value>Date</value>
+    <comment>CSV export column</comment>
+  </data>
+  <data name="Csv_Device" xml:space="preserve">
+    <value>Device</value>
+    <comment>CSV export column</comment>
+  </data>
+  <data name="Csv_Received" xml:space="preserve">
+    <value>Received (bytes)</value>
+    <comment>CSV export column; values are whole bytes</comment>
+  </data>
+  <data name="Csv_Sent" xml:space="preserve">
+    <value>Sent (bytes)</value>
+    <comment>CSV export column; values are whole bytes</comment>
+  </data>
 </root>

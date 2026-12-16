@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.IO;
 using System.Net.Http;
 using System.Net.NetworkInformation;
 using System.Windows;
@@ -7,6 +8,7 @@ using System.Windows.Threading;
 using CommunityToolkit.Mvvm.Input;
 using CobiHw.App.About;
 using CobiHw.App.Devices;
+using CobiHw.App.History;
 using CobiHw.App.Settings;
 using CobiHw.App.Tray;
 using CobiHw.Core;
@@ -17,6 +19,7 @@ using CobiHw.Core.Windows.Network;
 using CobiHw.Presentation;
 using CobiHw.Presentation.About;
 using CobiHw.Presentation.Devices;
+using CobiHw.Presentation.History;
 using CobiHw.Presentation.Localization;
 using CobiHw.Presentation.Resources;
 using CobiHw.Presentation.Settings;
@@ -61,6 +64,7 @@ public partial class App : Application, IWidgetHost
     private TrayIcon? _trayIcon;
     private SettingsWindow? _settingsWindow;
     private NetworkDevicesWindow? _networkDevicesWindow;
+    private NetworkUsageWindow? _networkUsageWindow;
     private AboutWindow? _aboutWindow;
     private SpeedTestWindow? _speedTestWindow;
     private NetworkDevicesViewModel? _networkDevicesViewModel;
@@ -170,6 +174,7 @@ public partial class App : Application, IWidgetHost
         _trayIcon.SettingsRequested += (_, _) => OpenSettingsWindow();
         _trayIcon.AboutRequested += (_, _) => OpenAboutWindow();
         _trayIcon.NetworkDevicesRequested += (_, _) => OpenNetworkDevicesWindow();
+        _trayIcon.NetworkUsageRequested += (_, _) => OpenNetworkUsageWindow();
         _trayIcon.SpeedTestRequested += (_, _) => StartSpeedTest();
         _trayIcon.ResetNetworkRequested += (_, _) => controller.ResetNetworkSession();
         _trayIcon.ExitRequested += (_, _) => RequestExit();
@@ -482,6 +487,7 @@ public partial class App : Application, IWidgetHost
             wifiReader.Read,
             cancellationToken => PublicAddress.FetchAsync(http, cancellationToken));
         var window = new NetworkDevicesWindow(_settings.Theme) { DataContext = viewModel };
+        window.UsageRequested += (_, _) => OpenNetworkUsageWindow();
 
         _networkDevicesViewModel = viewModel;
         _networkDevicesWindow = window;
@@ -877,6 +883,95 @@ public partial class App : Application, IWidgetHost
             removed ? Strings.RemoveFromWindows_Done : Strings.RemoveFromWindows_Failed,
             MessageBoxButton.OK,
             removed ? MessageBoxImage.Information : MessageBoxImage.Warning);
+    }
+
+    // One window at a time. Its state follows each reading through the controller until the window closes.
+    private void OpenNetworkUsageWindow()
+    {
+        if (_networkUsageWindow is not null)
+        {
+            _networkUsageWindow.Activate();
+            return;
+        }
+
+        if (_controller is not WidgetController controller)
+        {
+            return;
+        }
+
+        var window = new NetworkUsageWindow(_settings.Theme) { DataContext = controller.OpenNetworkUsage() };
+        window.ExportRequested += (_, _) => ExportNetworkUsage(window);
+        window.ClearRequested += (_, _) => ClearNetworkUsage(window);
+        window.Closed += (_, _) =>
+        {
+            controller.CloseNetworkUsage();
+            _networkUsageWindow = null;
+        };
+        _networkUsageWindow = window;
+        window.Show();
+        window.Activate();
+    }
+
+    // Saves the whole history where the user picks, as CSV or JSON by the file's extension.
+    // False when the user cancels or the file can't be written, so "Export and clear" never clears without a copy.
+    private bool ExportNetworkUsage(Window owner)
+    {
+        if (_controller?.NetworkUsageViewModel is not NetworkUsageViewModel usage)
+        {
+            return false;
+        }
+
+        var dialog = new SaveFileDialog
+        {
+            FileName = usage.SuggestedFileName,
+            Filter = $"{Strings.NetworkUsage_FilterCsv}|*.csv|{Strings.NetworkUsage_FilterJson}|*.json",
+            DefaultExt = ".csv",
+            AddExtension = true,
+            OverwritePrompt = true,
+        };
+
+        if (dialog.ShowDialog(owner) != true)
+        {
+            return false;
+        }
+
+        HistoryFileType type = string.Equals(Path.GetExtension(dialog.FileName), ".json", StringComparison.OrdinalIgnoreCase)
+            ? HistoryFileType.Json
+            : HistoryFileType.Csv;
+
+        try
+        {
+            using FileStream stream = File.Create(dialog.FileName);
+            usage.Export(stream, type);
+            return true;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            MessageWindow.Show(owner, Strings.NetworkUsage_Title, Localizer.Format(Strings.NetworkUsage_ExportFailed, dialog.FileName), MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
+        }
+    }
+
+    // "Export and clear" clears only once the copy is saved; Cancel, Esc and the X leave the history as it is.
+    private void ClearNetworkUsage(Window owner)
+    {
+        const int ExportAndClear = 0;
+        const int Cancel = 2;
+
+        int choice = MessageWindow.Show(
+            owner,
+            Strings.NetworkUsage_Title,
+            Strings.NetworkUsage_ClearQuestion,
+            [Strings.NetworkUsage_ExportAndClear, Strings.NetworkUsage_ClearWithoutExport, Strings.Common_Cancel],
+            MessageBoxImage.Warning,
+            Strings.NetworkUsage_ClearNote);
+
+        if (choice == Cancel || (choice == ExportAndClear && !ExportNetworkUsage(owner)))
+        {
+            return;
+        }
+
+        _controller?.ClearNetworkHistory();
     }
 
     // FPS and the network devices window follow each reading; the controller has already updated the widget.

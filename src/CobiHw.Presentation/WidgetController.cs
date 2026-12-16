@@ -33,6 +33,8 @@ public sealed class WidgetController : IDisposable
     private readonly Func<string, TimeSpan, CancellationToken, Task<long?>> _ping;
     private readonly CancellationTokenSource _stop = new();
     private bool _started;
+    // Latest network reading, so the usage window shows the session as soon as it opens.
+    private NetworkSnapshot? _lastNetwork;
 
     /// <summary>Creates the widget's state from loaded settings; nothing runs until <see cref="Start"/>.</summary>
     /// <param name="host">The app's window, tray and system integration.</param>
@@ -90,6 +92,9 @@ public sealed class WidgetController : IDisposable
     /// <summary>State of the open settings window; null while it's closed.</summary>
     public SettingsViewModel? SettingsViewModel { get; private set; }
 
+    /// <summary>State of the open network usage window; null while it's closed.</summary>
+    public NetworkUsageViewModel? NetworkUsageViewModel { get; private set; }
+
     /// <summary>Starts sampling, pinging and saving periodically. Call once, from the UI thread, after the tray exists.</summary>
     public void Start()
     {
@@ -121,6 +126,7 @@ public sealed class WidgetController : IDisposable
         ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
         SpeedTest.Completed -= OnSpeedTestCompleted;
         SettingsViewModel?.Dispose();
+        NetworkUsageViewModel?.Dispose();
         _stop.Cancel();
         _stop.Dispose();
     }
@@ -203,9 +209,29 @@ public sealed class WidgetController : IDisposable
         Save();
     }
 
-    /// <summary>Erases the network usage history, on disk too.</summary>
+    /// <summary>Erases the network usage history, on disk too, and shows it empty in the usage window.</summary>
     /// <returns>False when the file couldn't be written now; it's written empty on the next save.</returns>
-    public bool ClearNetworkHistory() => _historyStore.Clear(NetworkHistory);
+    public bool ClearNetworkHistory()
+    {
+        bool saved = _historyStore.Clear(NetworkHistory);
+        NetworkUsageViewModel?.Refresh();
+        return saved;
+    }
+
+    /// <summary>Creates the network usage window's state, which then follows every reading until <see cref="CloseNetworkUsage"/>.</summary>
+    /// <returns>The state the window binds to, also kept in <see cref="NetworkUsageViewModel"/>.</returns>
+    public NetworkUsageViewModel OpenNetworkUsage()
+    {
+        NetworkUsageViewModel ??= new NetworkUsageViewModel(NetworkHistory, _time, _lastNetwork);
+        return NetworkUsageViewModel;
+    }
+
+    /// <summary>The network usage window closed: drops its state.</summary>
+    public void CloseNetworkUsage()
+    {
+        NetworkUsageViewModel?.Dispose();
+        NetworkUsageViewModel = null;
+    }
 
     /// <summary>Starts the network session totals over.</summary>
     public void ResetNetworkSession()
@@ -499,6 +525,8 @@ public sealed class WidgetController : IDisposable
                 HardwareSnapshot snapshot = await Task.Run(() => _monitor.Sample(), cancellationToken);
                 ViewModel.Apply(snapshot);
                 RecordNetworkUsage(_monitor.TakeNetworkUsage());
+                _lastNetwork = snapshot.Network;
+                NetworkUsageViewModel?.Update(snapshot.Network);
                 Sampled?.Invoke(this, snapshot);
             }
         }

@@ -980,4 +980,106 @@
   <data name="Format_GigabytesPerSecond" xml:space="preserve">
     <value>{0} GB/s</value>
   </data>
+  <data name="Tray_NetworkUsage" xml:space="preserve">
+    <value>Uso de red</value>
+  </data>
+  <data name="NetworkUsage_Title" xml:space="preserve">
+    <value>Uso de red</value>
+  </data>
+  <data name="NetworkUsage_Device" xml:space="preserve">
+    <value>Dispositivo</value>
+  </data>
+  <data name="NetworkUsage_Total" xml:space="preserve">
+    <value>Total (adaptadores físicos)</value>
+  </data>
+  <data name="NetworkUsage_TotalHint" xml:space="preserve">
+    <value>Adaptadores físicos, como en el widget. Las VPN y los túneles quedan fuera porque su tráfico ya pasa por un adaptador físico.</value>
+  </data>
+  <data name="NetworkUsage_Session" xml:space="preserve">
+    <value>Sesión actual</value>
+  </data>
+  <data name="NetworkUsage_Today" xml:space="preserve">
+    <value>Hoy</value>
+  </data>
+  <data name="NetworkUsage_Day" xml:space="preserve">
+    <value>Día</value>
+  </data>
+  <data name="NetworkUsage_Week" xml:space="preserve">
+    <value>Semana</value>
+  </data>
+  <data name="NetworkUsage_Month" xml:space="preserve">
+    <value>Mes</value>
+  </data>
+  <data name="NetworkUsage_Year" xml:space="preserve">
+    <value>Año</value>
+  </data>
+  <data name="NetworkUsage_Period" xml:space="preserve">
+    <value>Período</value>
+  </data>
+  <data name="NetworkUsage_Received" xml:space="preserve">
+    <value>↓ Recibido</value>
+  </data>
+  <data name="NetworkUsage_Sent" xml:space="preserve">
+    <value>↑ Enviado</value>
+  </data>
+  <data name="NetworkUsage_TotalColumn" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="NetworkUsage_DayLabel" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="NetworkUsage_WeekLabel" xml:space="preserve">
+    <value>Semana {0} · {1} – {2}</value>
+  </data>
+  <data name="NetworkUsage_Since" xml:space="preserve">
+    <value>Desde {0} · cuenta mientras cobihw está abierto</value>
+  </data>
+  <data name="NetworkUsage_Empty" xml:space="preserve">
+    <value>El uso se registra mientras cobihw está abierto. Vuelve más tarde para verlo por día, semana, mes y año.</value>
+  </data>
+  <data name="NetworkUsage_Export" xml:space="preserve">
+    <value>Exportar…</value>
+  </data>
+  <data name="NetworkUsage_Clear" xml:space="preserve">
+    <value>Borrar historial…</value>
+  </data>
+  <data name="NetworkUsage_FileName" xml:space="preserve">
+    <value>cobihw-uso-de-red-{0}</value>
+  </data>
+  <data name="NetworkUsage_FilterCsv" xml:space="preserve">
+    <value>Hoja de cálculo CSV (*.csv)</value>
+  </data>
+  <data name="NetworkUsage_FilterJson" xml:space="preserve">
+    <value>JSON (*.json)</value>
+  </data>
+  <data name="NetworkUsage_ExportFailed" xml:space="preserve">
+    <value>No se pudo guardar {0}. Comprueba que la carpeta existe y que puedes escribir en ella.</value>
+  </data>
+  <data name="NetworkUsage_ClearQuestion" xml:space="preserve">
+    <value>¿Borrar todo el historial de uso de red de este equipo?</value>
+  </data>
+  <data name="NetworkUsage_ClearNote" xml:space="preserve">
+    <value>No se puede deshacer. Exporta antes para guardar una copia.</value>
+  </data>
+  <data name="NetworkUsage_ExportAndClear" xml:space="preserve">
+    <value>Exportar y borrar</value>
+  </data>
+  <data name="NetworkUsage_ClearWithoutExport" xml:space="preserve">
+    <value>Borrar sin exportar</value>
+  </data>
+  <data name="NetworkDevices_Usage" xml:space="preserve">
+    <value>Historial de uso</value>
+  </data>
+  <data name="Csv_Date" xml:space="preserve">
+    <value>Fecha</value>
+  </data>
+  <data name="Csv_Device" xml:space="preserve">
+    <value>Dispositivo</value>
+  </data>
+  <data name="Csv_Received" xml:space="preserve">
+    <value>Recibido (bytes)</value>
+  </data>
+  <data name="Csv_Sent" xml:space="preserve">
+    <value>Enviado (bytes)</value>
+  </data>
 </root>

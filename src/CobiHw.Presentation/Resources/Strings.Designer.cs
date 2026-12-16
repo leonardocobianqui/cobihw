@@ -2862,5 +2862,311 @@ namespace CobiHw.Presentation.Resources {
                 return ResourceManager.GetString("Format_GigabytesPerSecond", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Network usage.
+        /// </summary>
+        public static string Tray_NetworkUsage {
+            get {
+                return ResourceManager.GetString("Tray_NetworkUsage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Network usage.
+        /// </summary>
+        public static string NetworkUsage_Title {
+            get {
+                return ResourceManager.GetString("NetworkUsage_Title", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Device.
+        /// </summary>
+        public static string NetworkUsage_Device {
+            get {
+                return ResourceManager.GetString("NetworkUsage_Device", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Total (physical adapters).
+        /// </summary>
+        public static string NetworkUsage_Total {
+            get {
+                return ResourceManager.GetString("NetworkUsage_Total", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Physical adapters, as in the widget. VPNs and tunnels are left out because their traffic already goes through a physical adapter..
+        /// </summary>
+        public static string NetworkUsage_TotalHint {
+            get {
+                return ResourceManager.GetString("NetworkUsage_TotalHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Current session.
+        /// </summary>
+        public static string NetworkUsage_Session {
+            get {
+                return ResourceManager.GetString("NetworkUsage_Session", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Today.
+        /// </summary>
+        public static string NetworkUsage_Today {
+            get {
+                return ResourceManager.GetString("NetworkUsage_Today", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Day.
+        /// </summary>
+        public static string NetworkUsage_Day {
+            get {
+                return ResourceManager.GetString("NetworkUsage_Day", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Week.
+        /// </summary>
+        public static string NetworkUsage_Week {
+            get {
+                return ResourceManager.GetString("NetworkUsage_Week", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Month.
+        /// </summary>
+        public static string NetworkUsage_Month {
+            get {
+                return ResourceManager.GetString("NetworkUsage_Month", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Year.
+        /// </summary>
+        public static string NetworkUsage_Year {
+            get {
+                return ResourceManager.GetString("NetworkUsage_Year", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Period.
+        /// </summary>
+        public static string NetworkUsage_Period {
+            get {
+                return ResourceManager.GetString("NetworkUsage_Period", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to ↓ Received.
+        /// </summary>
+        public static string NetworkUsage_Received {
+            get {
+                return ResourceManager.GetString("NetworkUsage_Received", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to ↑ Sent.
+        /// </summary>
+        public static string NetworkUsage_Sent {
+            get {
+                return ResourceManager.GetString("NetworkUsage_Sent", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Total.
+        /// </summary>
+        public static string NetworkUsage_TotalColumn {
+            get {
+                return ResourceManager.GetString("NetworkUsage_TotalColumn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1}.
+        /// </summary>
+        public static string NetworkUsage_DayLabel {
+            get {
+                return ResourceManager.GetString("NetworkUsage_DayLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Week {0} · {1} – {2}.
+        /// </summary>
+        public static string NetworkUsage_WeekLabel {
+            get {
+                return ResourceManager.GetString("NetworkUsage_WeekLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Since {0} · counts while cobihw is open.
+        /// </summary>
+        public static string NetworkUsage_Since {
+            get {
+                return ResourceManager.GetString("NetworkUsage_Since", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Usage is recorded while cobihw is open. Come back later to see it by day, week, month and year..
+        /// </summary>
+        public static string NetworkUsage_Empty {
+            get {
+                return ResourceManager.GetString("NetworkUsage_Empty", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Export….
+        /// </summary>
+        public static string NetworkUsage_Export {
+            get {
+                return ResourceManager.GetString("NetworkUsage_Export", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Clear history….
+        /// </summary>
+        public static string NetworkUsage_Clear {
+            get {
+                return ResourceManager.GetString("NetworkUsage_Clear", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to cobihw-network-usage-{0}.
+        /// </summary>
+        public static string NetworkUsage_FileName {
+            get {
+                return ResourceManager.GetString("NetworkUsage_FileName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to CSV spreadsheet (*.csv).
+        /// </summary>
+        public static string NetworkUsage_FilterCsv {
+            get {
+                return ResourceManager.GetString("NetworkUsage_FilterCsv", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to JSON (*.json).
+        /// </summary>
+        public static string NetworkUsage_FilterJson {
+            get {
+                return ResourceManager.GetString("NetworkUsage_FilterJson", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Could not save {0}. Check that the folder exists and that you can write to it..
+        /// </summary>
+        public static string NetworkUsage_ExportFailed {
+            get {
+                return ResourceManager.GetString("NetworkUsage_ExportFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Erase the whole network usage history of this computer?.
+        /// </summary>
+        public static string NetworkUsage_ClearQuestion {
+            get {
+                return ResourceManager.GetString("NetworkUsage_ClearQuestion", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to This can't be undone. Export first to keep a copy..
+        /// </summary>
+        public static string NetworkUsage_ClearNote {
+            get {
+                return ResourceManager.GetString("NetworkUsage_ClearNote", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Export and clear.
+        /// </summary>
+        public static string NetworkUsage_ExportAndClear {
+            get {
+                return ResourceManager.GetString("NetworkUsage_ExportAndClear", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Clear without exporting.
+        /// </summary>
+        public static string NetworkUsage_ClearWithoutExport {
+            get {
+                return ResourceManager.GetString("NetworkUsage_ClearWithoutExport", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Usage history.
+        /// </summary>
+        public static string NetworkDevices_Usage {
+            get {
+                return ResourceManager.GetString("NetworkDevices_Usage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Date.
+        /// </summary>
+        public static string Csv_Date {
+            get {
+                return ResourceManager.GetString("Csv_Date", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Device.
+        /// </summary>
+        public static string Csv_Device {
+            get {
+                return ResourceManager.GetString("Csv_Device", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Received (bytes).
+        /// </summary>
+        public static string Csv_Received {
+            get {
+                return ResourceManager.GetString("Csv_Received", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Sent (bytes).
+        /// </summary>
+        public static string Csv_Sent {
+            get {
+                return ResourceManager.GetString("Csv_Sent", resourceCulture);
+            }
+        }
     }
 }

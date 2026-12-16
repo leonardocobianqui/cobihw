@@ -18,7 +18,12 @@ public partial class NetworkDevicesWindow : Window
         InitializeComponent();
     }
 
+    /// <summary>"Usage history" clicked.</summary>
+    public event EventHandler? UsageRequested;
+
     private void OnCloseClick(object sender, RoutedEventArgs e) => Close();
+
+    private void OnUsageClick(object sender, RoutedEventArgs e) => UsageRequested?.Invoke(this, EventArgs.Empty);
 
     private void OnOpenLocationSettingsClick(object sender, RoutedEventArgs e) =>
         Process.Start(new ProcessStartInfo(LocationSettingsUri) { UseShellExecute = true })?.Dispose();

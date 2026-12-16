@@ -366,6 +366,27 @@ public sealed class WidgetControllerTests : IDisposable
         Assert.True(SavedHistory().IsEmpty);
     }
 
+    [Fact]
+    public async Task NetworkUsage_FollowsEachReading_AndShowsTheClear()
+    {
+        StartAt(new DateTimeOffset(2026, 12, 15, 12, 0, 0, TimeSpan.FromHours(-3)));
+        using WidgetController controller = Create();
+        controller.Start();
+        NetworkUsageViewModel usage = controller.OpenNetworkUsage();
+        Assert.False(usage.HasHistory);
+
+        _monitor.Move(Usage(10));
+        await NextSample(controller);
+        Assert.True(usage.HasHistory);
+        Assert.Same(usage, controller.OpenNetworkUsage());
+
+        controller.ClearNetworkHistory();
+        Assert.False(usage.HasHistory);
+
+        controller.CloseNetworkUsage();
+        Assert.Null(controller.NetworkUsageViewModel);
+    }
+
     private string HistoryFile => Path.Combine(_files.Folder, "cobihw.history.json");
 
     private NetworkHistory SavedHistory() => HistoryStore.BesideSettings(_files.Store).Load();
