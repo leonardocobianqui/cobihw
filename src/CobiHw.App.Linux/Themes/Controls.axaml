@@ -60,6 +60,30 @@
         <Setter Property="HorizontalContentAlignment" Value="Center" />
     </Style>
 
+    <!-- A disabled control keeps its colors and fades, as on Windows. -->
+    <Style Selector="Window.app Button:disabled, Window.app ComboBox:disabled, Window.app CheckBox:disabled, Window.app TextBlock:disabled">
+        <Setter Property="Opacity" Value="0.45" />
+    </Style>
+
+    <!-- The one button that confirms (Apply): lime, as on Windows. -->
+    <Style Selector="Button.primary">
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.primary /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentEdgeBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentEdgeBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+    </Style>
+    <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+    </Style>
+
     <!--
         Tabs: a pill strip at the top left; the open tab is lime, as on Windows.
         Sizes are fixed so each radius is half its height: pill 30 (radius 15), strip 30 + 2 × 2 margin + 2 × 2 padding + 2 × 1 border = 40 (radius 20).

@@ -40,8 +40,10 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     /// <param name="monitors">Monitors for the "monitor" box.</param>
     /// <param name="networkDevices">Devices for the Network tab.</param>
     /// <param name="speedTest">Shared speed test state.</param>
-    public SettingsViewModel(SavedSettings current, IReadOnlyList<DiskActivity> availableDisks, IReadOnlyList<GpuActivity> availableGpus, bool hasBattery, IReadOnlyList<DisplayMonitor> monitors, IReadOnlyList<NetworkDeviceInfo> networkDevices, SpeedTestViewModel speedTest)
+    /// <param name="features">What the platform offers; the window hides the rest.</param>
+    public SettingsViewModel(SavedSettings current, IReadOnlyList<DiskActivity> availableDisks, IReadOnlyList<GpuActivity> availableGpus, bool hasBattery, IReadOnlyList<DisplayMonitor> monitors, IReadOnlyList<NetworkDeviceInfo> networkDevices, SpeedTestViewModel speedTest, PlatformFeatures features)
     {
+        Features = features;
         SpeedTest = speedTest;
         NetworkDevices = [.. networkDevices.Select(device => new NetworkDeviceRowViewModel(device))];
 
@@ -60,13 +62,14 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         }
 
         _availableDisks = availableDisks;
-        _diskOptions = BuildDiskOptions(availableDisks, current.Display);
+        _diskOptions = BuildDiskOptions(availableDisks, current.Display, features.System);
         _availableGpus = availableGpus;
         _gpuOptions = BuildGpuOptions(availableGpus, current.Display);
-        _languageOptions = Localizer.Languages();
+        _languageOptions = Localizer.Languages(Features.System);
         _monitors = monitors;
         _monitorOptions = BuildMonitorOptions(monitors);
         _modeOptions = BuildModeOptions();
+        _themeOptions = BuildThemeOptions(features.System);
         LoadGeneral(current.General);
         LoadDisplay(current.Display);
         LoadNetwork(current.Network);
@@ -77,6 +80,27 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _applied = new SavedSettings(BuildDisplay(), current.Colors, BuildNetwork(), current.Appearance, BuildGeneral());
         _ready = true;
     }
+
+    /// <summary>What the platform offers; sections for anything else are hidden.</summary>
+    public PlatformFeatures Features { get; }
+
+    /// <summary>Hint under the theme box. On Linux the desktop draws the tray menu, so the theme doesn't reach it.</summary>
+    public string ThemeHint => Features.System == HostSystem.Linux ? Strings.General_ThemeHintLinux : Strings.General_ThemeHint;
+
+    /// <summary>Hint under "ignore clicks": the interaction key where there is one, the tray menu otherwise.</summary>
+    public string ClickThroughHint => Features.InteractionKey ? Strings.General_ClickThroughHint : Strings.General_ClickThroughHintNoKey;
+
+    /// <summary>Hint under the GPU box: how "automatic" picks a GPU on this system.</summary>
+    public string GpuHint => Features.System == HostSystem.Linux ? Strings.Display_GpuHintLinux : Strings.Display_GpuHint;
+
+    /// <summary>Hint under the device list: where checked devices show up on this system.</summary>
+    public string DevicesHint => Features.System == HostSystem.Linux ? Strings.Network_DevicesHintLinux : Strings.Network_DevicesHint;
+
+    /// <summary>Hint under the ping address: where to run the same ping on this system.</summary>
+    public string PingHint => Features.System == HostSystem.Linux ? Strings.Network_PingHintLinux : Strings.Network_PingHint;
+
+    /// <summary>"Show internal devices": what this system counts as internal.</summary>
+    public string ShowInternalLabel => Features.System == HostSystem.Linux ? Strings.Network_ShowInternalLinux : Strings.Network_ShowInternal;
 
     /// <summary>Raised with the full settings whenever a tab is applied.</summary>
     public event EventHandler<SavedSettings>? Applied;
@@ -117,7 +141,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [ObservableProperty] private IReadOnlyList<ModeOption> _modeOptions;
 
     /// <summary>Options of the theme box.</summary>
-    [ObservableProperty] private IReadOnlyList<ThemeOption> _themeOptions = BuildThemeOptions();
+    [ObservableProperty] private IReadOnlyList<ThemeOption> _themeOptions;
 
     /// <summary>Open tab; "Apply" and "Restore defaults" act on it.</summary>
     [ObservableProperty]
@@ -334,7 +358,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         switch (SelectedTab)
         {
             case SettingsTab.Display:
-                LoadDisplay(new DisplaySettings());
+                LoadDisplay(WithUnavailableKept(new DisplaySettings()));
                 break;
             case SettingsTab.Appearance:
                 RestoreAppearance();
@@ -343,10 +367,26 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
                 LoadNetwork(new NetworkSettings());
                 break;
             default:
-                LoadGeneral(new GeneralSettings());
+                LoadGeneral(WithUnavailableKept(new GeneralSettings()));
                 break;
         }
     }
+
+    // Defaults for what the platform offers; settings it can't act on (and the window doesn't show) keep their value.
+    private GeneralSettings WithUnavailableKept(GeneralSettings defaults)
+    {
+        GeneralSettings applied = _applied.General;
+
+        return defaults with
+        {
+            InteractionKey = Features.InteractionKey ? defaults.InteractionKey : applied.InteractionKey,
+            StartWithWindows = Features.StartWithSystem ? defaults.StartWithWindows : applied.StartWithWindows,
+            Monitor = Features.MonitorChoice ? defaults.Monitor : applied.Monitor,
+        };
+    }
+
+    private DisplaySettings WithUnavailableKept(DisplaySettings defaults) =>
+        defaults with { ShowFps = Features.Fps ? defaults.ShowFps : _applied.Display.ShowFps };
 
     // Defaults are previewed like any edit; equal to the applied values means nothing is pending.
     private void RestoreAppearance()
@@ -468,17 +508,20 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         }
     }
 
-    // Windows disk first, then the others; a saved disk that is gone is kept as "(not found)".
-    private static List<DiskOption> BuildDiskOptions(IReadOnlyList<DiskActivity> availableDisks, DisplaySettings saved)
+    // The system disk first (Windows' or the one holding /), then the others; a saved disk that is gone is kept as "(not found)".
+    private static List<DiskOption> BuildDiskOptions(IReadOnlyList<DiskActivity> availableDisks, DisplaySettings saved, HostSystem system)
     {
         DiskActivity? systemDisk = availableDisks.FirstOrDefault(disk => disk.IsSystem);
+        bool linux = system == HostSystem.Linux;
 
         List<DiskOption> options =
         [
             new DiskOption(
                 DiskSource.System,
                 null,
-                systemDisk is null ? Strings.Disk_Windows : Localizer.Format(Strings.Format_DiskWindows, DisplayFormat.DiskLabel(systemDisk))),
+                systemDisk is null
+                    ? (linux ? Strings.Disk_SystemLinux : Strings.Disk_Windows)
+                    : Localizer.Format(linux ? Strings.Format_DiskSystemLinux : Strings.Format_DiskWindows, DisplayFormat.DiskLabel(systemDisk))),
         ];
 
         options.AddRange(availableDisks
@@ -532,9 +575,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         new(WidgetMode.Desktop, Strings.Tray_Desktop),
     ];
 
-    private static List<ThemeOption> BuildThemeOptions() =>
+    private static List<ThemeOption> BuildThemeOptions(HostSystem system) =>
     [
-        new(AppTheme.System, Strings.Theme_System),
+        new(AppTheme.System, system == HostSystem.Linux ? Strings.Theme_SystemLinux : Strings.Theme_System),
         new(AppTheme.Light, Strings.Theme_Light),
         new(AppTheme.Dark, Strings.Theme_Dark),
     ];
@@ -689,6 +732,12 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         }
 
         OnPropertyChanged(nameof(FpsNotice));
+        OnPropertyChanged(nameof(ThemeHint));
+        OnPropertyChanged(nameof(ClickThroughHint));
+        OnPropertyChanged(nameof(GpuHint));
+        OnPropertyChanged(nameof(ShowInternalLabel));
+        OnPropertyChanged(nameof(DevicesHint));
+        OnPropertyChanged(nameof(PingHint));
         OnPropertyChanged(nameof(ShapeSummary));
         OnPropertyChanged(nameof(TextColorsSummary));
         OnPropertyChanged(nameof(UsageColorsSummary));
@@ -701,14 +750,14 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         WidgetMode mode = Mode;
         AppTheme theme = Theme;
 
-        DiskOptions = BuildDiskOptions(_availableDisks, _applied.Display);
+        DiskOptions = BuildDiskOptions(_availableDisks, _applied.Display, Features.System);
         GpuOptions = BuildGpuOptions(_availableGpus, _applied.Display);
         BuildDefaultDeviceOptions(SelectedDefaultDevice?.ToReference());
-        LanguageOptions = Localizer.Languages();
+        LanguageOptions = Localizer.Languages(Features.System);
         KeyOptions = BuildKeyOptions();
         MonitorOptions = BuildMonitorOptions(_monitors);
         ModeOptions = BuildModeOptions();
-        ThemeOptions = BuildThemeOptions();
+        ThemeOptions = BuildThemeOptions(Features.System);
 
         SelectedDisk = (disk is null ? null : DiskOptions.FirstOrDefault(option => option.Source == disk.Source && option.Number == disk.Number)) ?? DiskOptions[0];
         SelectedGpu = GpuOptions.FirstOrDefault(option => option.Choice?.Id == gpu?.Choice?.Id) ?? GpuOptions[0];
@@ -735,7 +784,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         ClickThrough = general.ClickThrough;
         InteractionKey = Enum.IsDefined(general.InteractionKey) ? general.InteractionKey : InteractionKey.Ctrl;
         StartWithWindows = general.StartWithWindows;
-        Monitor = MonitorOptions.Any(option => option.Device == general.Monitor)
+        // Where monitors can't be chosen, the saved one is kept as is: another system may use it.
+        Monitor = !Features.MonitorChoice || MonitorOptions.Any(option => option.Device == general.Monitor)
             ? general.Monitor
             : (MonitorOptions.FirstOrDefault(option => option.IsPrimary) ?? MonitorOptions.FirstOrDefault())?.Device;
     }

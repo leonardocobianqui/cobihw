@@ -66,7 +66,7 @@ internal static class TestData
         bool hasBattery = false,
         IReadOnlyList<DisplayMonitor>? monitors = null,
         IReadOnlyList<NetworkDeviceInfo>? devices = null) =>
-        new(settings ?? Settings(), disks ?? Disks, gpus ?? [], hasBattery, monitors ?? Monitors, devices ?? [], SpeedTest());
+        new(settings ?? Settings(), disks ?? Disks, gpus ?? [], hasBattery, monitors ?? Monitors, devices ?? [], SpeedTest(), PlatformFeatures.Windows);
 
     /// <summary>Row of an item in the Display tab.</summary>
     public static MetricRowViewModel Row(SettingsViewModel settings, MetricItem item) => settings.Metrics.First(row => row.Item == item);

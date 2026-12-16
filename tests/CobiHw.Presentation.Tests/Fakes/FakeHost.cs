@@ -6,6 +6,8 @@ namespace CobiHw.Presentation.Tests.Fakes;
 /// <summary>Stands in for an app: keeps what the controller applied, so tests can check it.</summary>
 internal sealed class FakeHost : IWidgetHost
 {
+    public PlatformFeatures Features { get; set; } = PlatformFeatures.Windows;
+
     public WidgetPosition? Position { get; set; }
 
     public string? CurrentMonitor { get; set; }

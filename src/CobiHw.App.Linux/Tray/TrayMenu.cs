@@ -34,6 +34,7 @@ internal sealed class TrayMenu : IDisposable
     private readonly NativeMenuItem _clickThroughItem;
     private readonly NativeMenuItem _networkUsageItem;
     private readonly NativeMenuItem _resetNetworkItem;
+    private readonly NativeMenuItem _settingsItem;
     private readonly NativeMenuItem _exitItem;
 
     /// <summary>Creates the icon and its menu and shows it in the tray of <paramref name="application"/>.</summary>
@@ -51,6 +52,7 @@ internal sealed class TrayMenu : IDisposable
         _clickThroughItem = Item(MenuItemToggleType.CheckBox, () => ClickThroughToggled?.Invoke(this, EventArgs.Empty));
         _networkUsageItem = Item(MenuItemToggleType.None, () => NetworkUsageRequested?.Invoke(this, EventArgs.Empty));
         _resetNetworkItem = Item(MenuItemToggleType.None, () => ResetNetworkRequested?.Invoke(this, EventArgs.Empty));
+        _settingsItem = Item(MenuItemToggleType.None, () => SettingsRequested?.Invoke(this, EventArgs.Empty));
         _exitItem = Item(MenuItemToggleType.None, () => ExitRequested?.Invoke(this, EventArgs.Empty));
         _layoutMenu = new NativeMenuItem { Menu = new NativeMenu { _fullLayoutItem, _horizontalLayoutItem, _verticalLayoutItem } };
 
@@ -68,6 +70,8 @@ internal sealed class TrayMenu : IDisposable
             new NativeMenuItemSeparator(),
             _networkUsageItem,
             _resetNetworkItem,
+            new NativeMenuItemSeparator(),
+            _settingsItem,
             new NativeMenuItemSeparator(),
             _exitItem,
         };
@@ -103,6 +107,9 @@ internal sealed class TrayMenu : IDisposable
     /// <summary>"Click-through" was clicked.</summary>
     public event EventHandler? ClickThroughToggled;
 
+    /// <summary>"Settings" was clicked.</summary>
+    public event EventHandler? SettingsRequested;
+
     /// <summary>"Network usage" was clicked.</summary>
     public event EventHandler? NetworkUsageRequested;
 
@@ -126,6 +133,7 @@ internal sealed class TrayMenu : IDisposable
         _lockPositionItem.Header = Strings.Tray_LockPosition;
         _clickThroughItem.Header = Strings.Tray_ClickThrough;
         _networkUsageItem.Header = Strings.Tray_NetworkUsage;
+        _settingsItem.Header = Strings.Tray_Settings;
         _resetNetworkItem.Header = Strings.Tray_ResetNetwork;
         _exitItem.Header = Strings.Tray_Exit;
     }

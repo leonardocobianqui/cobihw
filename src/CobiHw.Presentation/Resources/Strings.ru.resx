@@ -399,7 +399,7 @@
     <value>Удалить настройки других компьютеров…</value>
   </data>
   <data name="General_RemoveOtherProfilesHint" xml:space="preserve">
-    <value>Удаляет из файла настроек записи других компьютеров и пользователей Windows и оставляет только записи этого компьютера и пользователя.</value>
+    <value>Удаляет из файла настроек записи других компьютеров и пользователей и оставляет только записи этого компьютера и пользователя.</value>
   </data>
   <data name="RemoveProfiles_Question" xml:space="preserve">
     <value>Удалить настройки, сохранённые для этих компьютеров и пользователей?</value>
@@ -1081,5 +1081,40 @@
   </data>
   <data name="Csv_Sent" xml:space="preserve">
     <value>Отправлено (байт)</value>
+  </data>
+  <data name="General_ThemeHintLinux" xml:space="preserve">
+    <value>Действует для окон cobihw; меню значка следует теме рабочего стола. У виджета свои цвета — на вкладке «Внешний вид».</value>
+  </data>
+  <data name="General_ClickThroughHintNoKey" xml:space="preserve">
+    <value>Пока включено, виджет игнорирует мышь. Отключите в меню значка, чтобы переместить его или увидеть подробности.</value>
+  </data>
+  <data name="Display_GpuHintLinux" xml:space="preserve">
+    <value>Автоматически выбирается дискретный ГП перед встроенным; среди равных — первый на шине PCI.</value>
+  </data>
+  <data name="Network_ShowInternalLinux" xml:space="preserve">
+    <value>Показывать виртуальные устройства (loopback, мосты, контейнеры)</value>
+  </data>
+  <data name="Disk_SystemLinux" xml:space="preserve">
+    <value>Системный диск</value>
+  </data>
+  <data name="Format_DiskSystemLinux" xml:space="preserve">
+    <value>Системный диск — Диск {0}</value>
+  </data>
+  <data name="Disk_SystemNotFoundLinux" xml:space="preserve">
+    <value>(системный диск не найден)</value>
+  </data>
+  <data name="Network_DevicesHintLinux" xml:space="preserve">
+    <value>Отмеченные устройства можно выбрать по умолчанию — их показывает виджет. Сумма не учитывает VPN, чтобы не считать один и тот же трафик дважды.</value>
+  </data>
+  <data name="Network_PingHintLinux" xml:space="preserve">
+    <value>cobihw использует этот адрес только для проверки пинга (как команда ping 8.8.8.8 в терминале).
+
+8.8.8.8 -&gt; Google (по умолчанию). 1.1.1.1 -&gt; Cloudflare, та же сеть, что и в тесте скорости. Если измерение пинга выключено, cobihw не выполняет никаких других автоматических сетевых подключений.</value>
+  </data>
+  <data name="Theme_SystemLinux" xml:space="preserve">
+    <value>Автоматически (как в системе)</value>
+  </data>
+  <data name="Language_AutomaticLinux" xml:space="preserve">
+    <value>Автоматически (язык системы)</value>
   </data>
 </root>

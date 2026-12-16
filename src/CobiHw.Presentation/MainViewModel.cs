@@ -34,6 +34,9 @@ public sealed partial class MainViewModel : ObservableObject
     private double? _downloadBytesPerSecond;
     private double? _uploadBytesPerSecond;
 
+    /// <summary>System the app runs on, for the texts that name it.</summary>
+    public HostSystem System { get; init; }
+
     /// <summary>Builds the state from the saved settings.</summary>
     /// <param name="settings">Settings to show.</param>
     /// <param name="speedTest">Speed test shared with the settings window.</param>
@@ -579,7 +582,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         return _display.DiskSource switch
         {
-            DiskSource.System => Strings.Disk_SystemNotFound,
+            DiskSource.System => System == HostSystem.Linux ? Strings.Disk_SystemNotFoundLinux : Strings.Disk_SystemNotFound,
             DiskSource.Specific when _display.DiskNumber is int number => Localizer.Format(Strings.Format_DiskNotFound, number),
             _ => DisplayFormat.Unavailable,
         };

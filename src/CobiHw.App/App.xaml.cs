@@ -85,6 +85,8 @@ public partial class App : Application, IWidgetHost
     private static string ExecutablePath => Environment.ProcessPath
         ?? throw new InvalidOperationException("The executable path is not available.");
 
+    PlatformFeatures IWidgetHost.Features => PlatformFeatures.Windows;
+
     WidgetPosition? IWidgetHost.Position =>
         _window?.PixelPosition is Interop.User32.Point position ? new WidgetPosition(position.X, position.Y) : null;
 

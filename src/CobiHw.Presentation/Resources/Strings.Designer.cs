@@ -1100,7 +1100,7 @@ namespace CobiHw.Presentation.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Deletes from the settings file the entries of other computers and Windows users and keeps only those of this computer and user..
+        ///   Looks up a localized string similar to Deletes from the settings file the entries of other computers and users and keeps only those of this computer and user..
         /// </summary>
         public static string General_RemoveOtherProfilesHint {
             get {
@@ -3168,5 +3168,105 @@ namespace CobiHw.Presentation.Resources {
                 return ResourceManager.GetString("Csv_Sent", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Applies to the cobihw windows; the tray icon menu follows the desktop's theme. The widget has its own colors, on the Appearance tab..
+        /// </summary>
+        public static string General_ThemeHintLinux {
+            get {
+                return ResourceManager.GetString("General_ThemeHintLinux", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to While it's on, the widget ignores the mouse. Turn it off in the tray icon menu to move it or see the details..
+        /// </summary>
+        public static string General_ClickThroughHintNoKey {
+            get {
+                return ResourceManager.GetString("General_ClickThroughHintNoKey", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Automatic picks a dedicated GPU before an integrated one; between equals, the first on the PCI bus..
+        /// </summary>
+        public static string Display_GpuHintLinux {
+            get {
+                return ResourceManager.GetString("Display_GpuHintLinux", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show virtual devices (loopback, bridges, containers).
+        /// </summary>
+        public static string Network_ShowInternalLinux {
+            get {
+                return ResourceManager.GetString("Network_ShowInternalLinux", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to System disk.
+        /// </summary>
+        public static string Disk_SystemLinux {
+            get {
+                return ResourceManager.GetString("Disk_SystemLinux", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to System disk — Disk {0}.
+        /// </summary>
+        public static string Format_DiskSystemLinux {
+            get {
+                return ResourceManager.GetString("Format_DiskSystemLinux", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to (system disk not found).
+        /// </summary>
+        public static string Disk_SystemNotFoundLinux {
+            get {
+                return ResourceManager.GetString("Disk_SystemNotFoundLinux", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Checked devices can be the default one, the one the widget shows. The total ignores VPNs so the same traffic isn't counted twice..
+        /// </summary>
+        public static string Network_DevicesHintLinux {
+            get {
+                return ResourceManager.GetString("Network_DevicesHintLinux", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to cobihw uses this address only for the ping test (like running ping 8.8.8.8 in a terminal).  8.8.8.8 -&gt; Google (default). 1.1.1.1 -&gt; Cloudflare, the same network used by the speed test. With ping measurement off, cobihw makes no other automatic network connection..
+        /// </summary>
+        public static string Network_PingHintLinux {
+            get {
+                return ResourceManager.GetString("Network_PingHintLinux", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Automatic (same as the system).
+        /// </summary>
+        public static string Theme_SystemLinux {
+            get {
+                return ResourceManager.GetString("Theme_SystemLinux", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Automatic (system language).
+        /// </summary>
+        public static string Language_AutomaticLinux {
+            get {
+                return ResourceManager.GetString("Language_AutomaticLinux", resourceCulture);
+            }
+        }
+
     }
 }

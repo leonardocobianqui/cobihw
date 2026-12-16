@@ -66,7 +66,7 @@ public sealed class WidgetController : IDisposable
         _historyStore = HistoryStore.BesideSettings(store);
         NetworkHistory = _historyStore.Load();
         SpeedTest = speedTest;
-        ViewModel = new MainViewModel(CurrentSettings(), speedTest) { Layout = settings.Layout };
+        ViewModel = new MainViewModel(CurrentSettings(), speedTest) { Layout = settings.Layout, System = host.Features.System };
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
         speedTest.Completed += OnSpeedTestCompleted;
     }
@@ -265,7 +265,8 @@ public sealed class WidgetController : IDisposable
             ViewModel.HasBattery,
             monitors,
             networkDevices,
-            SpeedTest);
+            SpeedTest,
+            _host.Features);
         settingsViewModel.Applied += (_, saved) => ApplySavedSettings(saved);
         settingsViewModel.AppearancePreviewed += (_, preview) => PreviewAppearance(preview);
         settingsViewModel.HasOtherProfiles = OtherProfiles().Count > 0;

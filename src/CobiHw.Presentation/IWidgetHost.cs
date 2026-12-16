@@ -12,6 +12,9 @@ namespace CobiHw.Presentation;
 /// </remarks>
 public interface IWidgetHost
 {
+    /// <summary>What this platform offers; the settings window shows only these.</summary>
+    PlatformFeatures Features { get; }
+
     /// <summary>Where the widget is now; null while there's no window to ask.</summary>
     WidgetPosition? Position { get; }
 
