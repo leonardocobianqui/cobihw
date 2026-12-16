@@ -1,0 +1,126 @@
+<!--
+    Tokens of the cobihw design system for the Linux windows, with the same names and values as the WPF themes
+    (CobiHw.App/Themes/Dark.xaml and Light.xaml). The theme variant follows the app's theme setting.
+    Each variant also gives the Fluent controls the app's colors, under Fluent's own resource names, so buttons, lists
+    and tooltips keep Fluent's behavior (focus, keyboard, pointer states) with the app's look.
+    The widget doesn't use these: its colors come from the appearance settings.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="WindowBgBrush" Color="#0D1017" />
+            <!-- Glows behind the content: violet at the top right, teal at the left. -->
+            <RadialGradientBrush x:Key="GlowVioletBrush" Center="100%,0%" GradientOrigin="100%,0%" RadiusX="100%" RadiusY="100%">
+                <GradientStop Offset="0" Color="#6631234B" />
+                <GradientStop Offset="1" Color="#0031234B" />
+            </RadialGradientBrush>
+            <RadialGradientBrush x:Key="GlowTealBrush" Center="0%,50%" GradientOrigin="0%,50%" RadiusX="100%" RadiusY="50%">
+                <GradientStop Offset="0" Color="#44173B42" />
+                <GradientStop Offset="1" Color="#00173B42" />
+            </RadialGradientBrush>
+            <SolidColorBrush x:Key="SurfaceBrush" Color="#11151E" />
+            <SolidColorBrush x:Key="SurfaceAltBrush" Color="#0F131B" />
+            <SolidColorBrush x:Key="ControlBrush" Color="#1B2230" />
+            <SolidColorBrush x:Key="ControlHoverBrush" Color="#232B3B" />
+            <SolidColorBrush x:Key="ControlBorderBrush" Color="#2A3243" />
+            <SolidColorBrush x:Key="LineBrush" Color="#252B39" />
+            <SolidColorBrush x:Key="InkBrush" Color="#F2F4FB" />
+            <SolidColorBrush x:Key="InkMutedBrush" Color="#9CA7BA" />
+            <SolidColorBrush x:Key="AccentBrush" Color="#B3F07C" />
+            <SolidColorBrush x:Key="OnAccentBrush" Color="#12200B" />
+            <SolidColorBrush x:Key="DownloadBrush" Color="#65D4F0" />
+            <SolidColorBrush x:Key="UploadBrush" Color="#FFA500" />
+            <SolidColorBrush x:Key="GaugeTrackBrush" Color="#252B39" />
+
+            <StaticResource x:Key="ButtonBackground" ResourceKey="ControlBrush" />
+            <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="ControlHoverBrush" />
+            <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="ControlHoverBrush" />
+            <StaticResource x:Key="ButtonBorderBrush" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="ButtonBorderBrushPointerOver" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="ButtonBorderBrushPressed" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="ButtonForeground" ResourceKey="InkBrush" />
+            <StaticResource x:Key="ButtonForegroundPointerOver" ResourceKey="InkBrush" />
+            <StaticResource x:Key="ButtonForegroundPressed" ResourceKey="InkBrush" />
+            <StaticResource x:Key="ComboBoxBackground" ResourceKey="ControlBrush" />
+            <StaticResource x:Key="ComboBoxBackgroundPointerOver" ResourceKey="ControlHoverBrush" />
+            <StaticResource x:Key="ComboBoxBackgroundPressed" ResourceKey="ControlHoverBrush" />
+            <StaticResource x:Key="ComboBoxBorderBrush" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="ComboBoxBorderBrushPointerOver" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="ComboBoxBorderBrushPressed" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="ComboBoxForeground" ResourceKey="InkBrush" />
+            <StaticResource x:Key="ComboBoxDropDownGlyphForeground" ResourceKey="InkMutedBrush" />
+            <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="LineBrush" />
+            <StaticResource x:Key="ComboBoxItemForeground" ResourceKey="InkBrush" />
+            <StaticResource x:Key="ComboBoxItemForegroundPointerOver" ResourceKey="InkBrush" />
+            <StaticResource x:Key="ComboBoxItemForegroundSelected" ResourceKey="InkBrush" />
+            <StaticResource x:Key="ComboBoxItemForegroundSelectedPointerOver" ResourceKey="InkBrush" />
+            <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="ControlHoverBrush" />
+            <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="ControlBrush" />
+            <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="ControlHoverBrush" />
+            <StaticResource x:Key="ToolTipBackground" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="ToolTipBorderBrush" ResourceKey="LineBrush" />
+            <StaticResource x:Key="ToolTipForeground" ResourceKey="InkBrush" />
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="WindowBgBrush" Color="#F7F8FB" />
+            <RadialGradientBrush x:Key="GlowVioletBrush" Center="100%,0%" GradientOrigin="100%,0%" RadiusX="100%" RadiusY="100%">
+                <GradientStop Offset="0" Color="#2EB7A5FF" />
+                <GradientStop Offset="1" Color="#00B7A5FF" />
+            </RadialGradientBrush>
+            <RadialGradientBrush x:Key="GlowTealBrush" Center="0%,50%" GradientOrigin="0%,50%" RadiusX="100%" RadiusY="50%">
+                <GradientStop Offset="0" Color="#2465D4F0" />
+                <GradientStop Offset="1" Color="#0065D4F0" />
+            </RadialGradientBrush>
+            <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="SurfaceAltBrush" Color="#F1F3F8" />
+            <SolidColorBrush x:Key="ControlBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="ControlHoverBrush" Color="#EEF1F6" />
+            <SolidColorBrush x:Key="ControlBorderBrush" Color="#D5DBE5" />
+            <SolidColorBrush x:Key="LineBrush" Color="#E1E5EC" />
+            <SolidColorBrush x:Key="InkBrush" Color="#0E1320" />
+            <SolidColorBrush x:Key="InkMutedBrush" Color="#525C70" />
+            <SolidColorBrush x:Key="AccentBrush" Color="#B3F07C" />
+            <SolidColorBrush x:Key="OnAccentBrush" Color="#12200B" />
+            <SolidColorBrush x:Key="DownloadBrush" Color="#0B7FA3" />
+            <SolidColorBrush x:Key="UploadBrush" Color="#B86E00" />
+            <SolidColorBrush x:Key="GaugeTrackBrush" Color="#E3E7EF" />
+
+            <StaticResource x:Key="ButtonBackground" ResourceKey="ControlBrush" />
+            <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="ControlHoverBrush" />
+            <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="ControlHoverBrush" />
+            <StaticResource x:Key="ButtonBorderBrush" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="ButtonBorderBrushPointerOver" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="ButtonBorderBrushPressed" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="ButtonForeground" ResourceKey="InkBrush" />
+            <StaticResource x:Key="ButtonForegroundPointerOver" ResourceKey="InkBrush" />
+            <StaticResource x:Key="ButtonForegroundPressed" ResourceKey="InkBrush" />
+            <StaticResource x:Key="ComboBoxBackground" ResourceKey="ControlBrush" />
+            <StaticResource x:Key="ComboBoxBackgroundPointerOver" ResourceKey="ControlHoverBrush" />
+            <StaticResource x:Key="ComboBoxBackgroundPressed" ResourceKey="ControlHoverBrush" />
+            <StaticResource x:Key="ComboBoxBorderBrush" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="ComboBoxBorderBrushPointerOver" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="ComboBoxBorderBrushPressed" ResourceKey="ControlBorderBrush" />
+            <StaticResource x:Key="ComboBoxForeground" ResourceKey="InkBrush" />
+            <StaticResource x:Key="ComboBoxDropDownGlyphForeground" ResourceKey="InkMutedBrush" />
+            <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="LineBrush" />
+            <StaticResource x:Key="ComboBoxItemForeground" ResourceKey="InkBrush" />
+            <StaticResource x:Key="ComboBoxItemForegroundPointerOver" ResourceKey="InkBrush" />
+            <StaticResource x:Key="ComboBoxItemForegroundSelected" ResourceKey="InkBrush" />
+            <StaticResource x:Key="ComboBoxItemForegroundSelectedPointerOver" ResourceKey="InkBrush" />
+            <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="ControlHoverBrush" />
+            <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="ControlHoverBrush" />
+            <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="ControlHoverBrush" />
+            <StaticResource x:Key="ToolTipBackground" ResourceKey="SurfaceBrush" />
+            <StaticResource x:Key="ToolTipBorderBrush" ResourceKey="LineBrush" />
+            <StaticResource x:Key="ToolTipForeground" ResourceKey="InkBrush" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
+    <!-- Same corners as the WPF controls. -->
+    <CornerRadius x:Key="ControlCornerRadius">8</CornerRadius>
+    <CornerRadius x:Key="OverlayCornerRadius">8</CornerRadius>
+</ResourceDictionary>

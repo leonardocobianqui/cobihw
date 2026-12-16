@@ -1,0 +1,22 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CobiHw.App.Linux.Dialogs.MessageWindow"
+        Classes="app"
+        SizeToContent="Height"
+        Width="440"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+
+    <!-- The app's message box, as on Windows: the text, an optional note and the buttons in the footer band.
+         The texts are selectable, so the message can be copied. -->
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Classes="footer">
+            <StackPanel Name="Buttons" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" />
+        </Border>
+        <StackPanel Margin="20,20,20,16" Spacing="12">
+            <StackPanel Name="Paragraphs" Spacing="10" />
+            <SelectableTextBlock Name="Note" Classes="muted" TextWrapping="Wrap" IsVisible="False" />
+        </StackPanel>
+    </DockPanel>
+</Window>

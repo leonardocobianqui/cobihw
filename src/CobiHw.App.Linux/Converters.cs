@@ -27,4 +27,7 @@ public static class Converters
 
     /// <summary>A thickness to the same thickness on every side.</summary>
     public static FuncValueConverter<double, Thickness> ToSides { get; } = new(width => new Thickness(width));
+
+    /// <summary>A share from 0 to 1 to a percentage, for a <see cref="UsageBar"/>.</summary>
+    public static FuncValueConverter<double, double> ToPercent { get; } = new(share => share * 100);
 }
