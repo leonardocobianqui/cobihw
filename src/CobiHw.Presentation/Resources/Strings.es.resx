@@ -266,9 +266,6 @@
   <data name="Error_Copied" xml:space="preserve">
     <value>Copiado</value>
   </data>
-  <data name="Task_Description" xml:space="preserve">
-    <value>cobihw: abre el widget con permiso de administrador para medir los FPS.</value>
-  </data>
   <data name="App_UnexpectedError" xml:space="preserve">
     <value>cobihw: error inesperado</value>
   </data>
@@ -564,19 +561,13 @@
     <value>FPS</value>
   </data>
   <data name="Display_FpsHint" xml:space="preserve">
-    <value>La lectura de FPS se hace automáticamente al detectar que se generan cuadros en primer plano. Por ahora, solo lee DirectX 9 a 12. Por exigencia de Windows, cobihw necesita permiso de administrador: Windows pide confirmación una sola vez, al activar el FPS.</value>
+    <value>La lectura de FPS se hace automáticamente al detectar que se generan cuadros en primer plano. Por ahora, solo lee DirectX 9 a 12. Windows solo permite esta lectura a las cuentas del grupo Usuarios del registro de rendimiento: al activar el FPS, cobihw pide este permiso una sola vez, y empieza a valer después de cerrar sesión y volver a entrar, o de reiniciar el equipo.</value>
   </data>
   <data name="Fps_Denied" xml:space="preserve">
-    <value>Windows no concedió el permiso de administrador. El FPS sigue desactivado.</value>
-  </data>
-  <data name="Fps_RequiresAdmin" xml:space="preserve">
-    <value>El FPS necesita permiso de administrador y esta cuenta de Windows no es administradora. El FPS sigue desactivado.</value>
+    <value>Windows no concedió el permiso. El FPS sigue desactivado.</value>
   </data>
   <data name="Fps_Failed" xml:space="preserve">
     <value>No se pudo configurar el permiso del FPS. El FPS sigue desactivado.</value>
-  </data>
-  <data name="Fps_RestartPending" xml:space="preserve">
-    <value>El FPS empieza a medirse la próxima vez que se abra cobihw.</value>
   </data>
   <data name="Format_FpsUnavailable" xml:space="preserve">
     <value>No se pudo iniciar la lectura de FPS: {0}</value>
@@ -927,7 +918,7 @@
     <value>Quitar cobihw de Windows…</value>
   </data>
   <data name="General_RemoveFromWindowsHint" xml:space="preserve">
-    <value>Borra los registros creados internamente en Windows al activar la lectura de FPS y el inicio con Windows. No se genera ningún otro registro fuera de la carpeta de cobihw.</value>
+    <value>Borra lo que cobihw registró en Windows: el inicio con Windows y el permiso del FPS. No se genera ningún otro registro fuera de la carpeta de cobihw.</value>
   </data>
   <data name="RemoveFromWindows_Question" xml:space="preserve">
     <value>¿Quitar de Windows lo que cobihw registró?</value>
@@ -936,7 +927,7 @@
     <value>Iniciar con Windows</value>
   </data>
   <data name="RemoveFromWindows_FpsTask" xml:space="preserve">
-    <value>Tarea programada del FPS</value>
+    <value>Tarea programada del FPS (versiones anteriores)</value>
   </data>
   <data name="RemoveFromWindows_Note" xml:space="preserve">
     <value>"Iniciar con Windows" y el FPS también quedan desactivados en la configuración de este equipo.</value>
@@ -948,7 +939,7 @@
     <value>Listo: nada de cobihw quedó registrado en Windows. Para quitarlo, cierra el programa y borra la carpeta.</value>
   </data>
   <data name="RemoveFromWindows_Failed" xml:space="preserve">
-    <value>No se pudo eliminar la tarea programada del FPS. Inténtalo de nuevo; si sigue fallando, elimina la tarea "cobihw" en el Programador de tareas de Windows.</value>
+    <value>No se pudo quitar lo que el FPS registró en Windows. Inténtalo de nuevo.</value>
   </data>
   <data name="Format_ListItem" xml:space="preserve">
     <value>• {0}</value>
@@ -1116,5 +1107,23 @@
   </data>
   <data name="Language_AutomaticLinux" xml:space="preserve">
     <value>Automático (idioma del sistema)</value>
+  </data>
+  <data name="Fps_SignInPending" xml:space="preserve">
+    <value>Permiso concedido. Cierra la sesión de Windows y vuelve a entrar, o reinicia el equipo, para que el FPS empiece a medirse.</value>
+  </data>
+  <data name="Fps_PermissionMissing" xml:space="preserve">
+    <value>Esta cuenta de Windows no tiene el permiso para leer el FPS, así que se desactivó. Vuelve a activarlo para pedir el permiso.</value>
+  </data>
+  <data name="Fps_LegacyTask" xml:space="preserve">
+    <value>Esta versión de cobihw ya no se ejecuta como administrador para medir el FPS. Para completar el cambio, Windows pedirá permiso una última vez: se elimina la tarea programada que crearon las versiones anteriores y, con el FPS activado, esta cuenta obtiene el permiso para leer el FPS.</value>
+  </data>
+  <data name="Common_Continue" xml:space="preserve">
+    <value>Continuar</value>
+  </data>
+  <data name="Common_NotNow" xml:space="preserve">
+    <value>Ahora no</value>
+  </data>
+  <data name="RemoveFromWindows_FpsPermission" xml:space="preserve">
+    <value>Permiso del FPS (grupo Usuarios del registro de rendimiento)</value>
   </data>
 </root>

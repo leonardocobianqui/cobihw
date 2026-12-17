@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- FPS no longer runs cobihw as administrator. Turning it on asks Windows once to add your account to the Performance Log Users group, and FPS starts after you sign out and back in, or restart the computer. It now also works on standard accounts, with an administrator's password.
+
+### Security
+
+- Versions up to 1.3.0 measured FPS through a scheduled task that started cobihw as administrator without a prompt, so anything running under your account could replace cobihw.exe and get administrator rights through it. This version no longer uses the task, and on its first start offers to delete it.
+
 ## [1.3.0] - 2026-12-16
 
 ### Added

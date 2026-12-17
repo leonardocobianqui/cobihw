@@ -9,7 +9,10 @@ namespace CobiHw.Core.Windows.Fps;
 /// <summary>
 /// Measures the foreground app's frame rate from DXGI and Direct3D 9 "Present" ETW events, like PresentMon.
 /// </summary>
-/// <remarks>Starting an ETW session requires administrator rights; the app gets them through a scheduled task.</remarks>
+/// <remarks>
+/// Starting an ETW session takes administrator rights or membership in Performance Log Users; without either, <see cref="Start"/>
+/// throws <see cref="UnauthorizedAccessException"/>.
+/// </remarks>
 public sealed class FpsMonitor : IDisposable
 {
     // One session per Windows logon session, so two users can each run cobihw.
@@ -34,7 +37,7 @@ public sealed class FpsMonitor : IDisposable
     }
 
     /// <summary>Starts the ETW session and the thread that processes its events.</summary>
-    /// <exception cref="UnauthorizedAccessException">The process isn't elevated.</exception>
+    /// <exception cref="UnauthorizedAccessException">This sign-in has neither administrator rights nor Performance Log Users.</exception>
     public static FpsMonitor Start()
     {
         using Process current = Process.GetCurrentProcess();

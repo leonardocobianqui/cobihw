@@ -731,15 +731,6 @@ namespace CobiHw.Presentation.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to cobihw: opens the widget with administrator permission to measure FPS..
-        /// </summary>
-        public static string Task_Description {
-            get {
-                return ResourceManager.GetString("Task_Description", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to cobihw: unexpected error.
         /// </summary>
         public static string App_UnexpectedError {
@@ -1586,7 +1577,7 @@ namespace CobiHw.Presentation.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to FPS is read automatically when the app in the foreground is drawing frames. For now, only DirectX 9 to 12 are read. Windows requires administrator permission for this: it asks for confirmation only once, when you turn FPS on..
+        ///   Looks up a localized string similar to FPS is read automatically when the app in the foreground is drawing frames. For now, only DirectX 9 to 12 are read. Windows only allows this reading for accounts in the Performance Log Users group: when you turn FPS on, cobihw asks for this permission once, and it applies after you sign out and back in, or restart the computer..
         /// </summary>
         public static string Display_FpsHint {
             get {
@@ -1595,20 +1586,11 @@ namespace CobiHw.Presentation.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Windows did not grant administrator permission. FPS stays off..
+        ///   Looks up a localized string similar to Windows did not grant the permission. FPS stays off..
         /// </summary>
         public static string Fps_Denied {
             get {
                 return ResourceManager.GetString("Fps_Denied", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to FPS needs administrator permission, and this Windows account is not an administrator. FPS stays off..
-        /// </summary>
-        public static string Fps_RequiresAdmin {
-            get {
-                return ResourceManager.GetString("Fps_RequiresAdmin", resourceCulture);
             }
         }
 
@@ -1618,15 +1600,6 @@ namespace CobiHw.Presentation.Resources {
         public static string Fps_Failed {
             get {
                 return ResourceManager.GetString("Fps_Failed", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to FPS starts being measured the next time cobihw opens..
-        /// </summary>
-        public static string Fps_RestartPending {
-            get {
-                return ResourceManager.GetString("Fps_RestartPending", resourceCulture);
             }
         }
 
@@ -2702,7 +2675,7 @@ namespace CobiHw.Presentation.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Deletes the entries created inside Windows when FPS reading and start with Windows were turned on. Nothing else is written outside the cobihw folder..
+        ///   Looks up a localized string similar to Deletes what cobihw registered in Windows: start with Windows and the FPS permission. Nothing else is written outside the cobihw folder..
         /// </summary>
         public static string General_RemoveFromWindowsHint {
             get {
@@ -2729,7 +2702,7 @@ namespace CobiHw.Presentation.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to FPS scheduled task.
+        ///   Looks up a localized string similar to FPS scheduled task (earlier versions).
         /// </summary>
         public static string RemoveFromWindows_FpsTask {
             get {
@@ -2765,7 +2738,7 @@ namespace CobiHw.Presentation.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Could not delete the FPS scheduled task. Try again; if it keeps failing, delete the "cobihw" task in Windows Task Scheduler..
+        ///   Looks up a localized string similar to Could not remove what FPS registered in Windows. Try again..
         /// </summary>
         public static string RemoveFromWindows_Failed {
             get {
@@ -3265,6 +3238,60 @@ namespace CobiHw.Presentation.Resources {
         public static string Language_AutomaticLinux {
             get {
                 return ResourceManager.GetString("Language_AutomaticLinux", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Permission granted. Sign out of Windows and back in, or restart the computer, for FPS to start being measured..
+        /// </summary>
+        public static string Fps_SignInPending {
+            get {
+                return ResourceManager.GetString("Fps_SignInPending", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to This Windows account doesn't have the permission to read FPS, so FPS was turned off. Turn it on again to ask for the permission..
+        /// </summary>
+        public static string Fps_PermissionMissing {
+            get {
+                return ResourceManager.GetString("Fps_PermissionMissing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to This version of cobihw no longer runs as administrator to measure FPS. To complete the change, Windows will ask for permission one last time: the scheduled task earlier versions created is deleted and, with FPS on, this account gets the permission to read FPS..
+        /// </summary>
+        public static string Fps_LegacyTask {
+            get {
+                return ResourceManager.GetString("Fps_LegacyTask", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Continue.
+        /// </summary>
+        public static string Common_Continue {
+            get {
+                return ResourceManager.GetString("Common_Continue", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Not now.
+        /// </summary>
+        public static string Common_NotNow {
+            get {
+                return ResourceManager.GetString("Common_NotNow", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to FPS permission (Performance Log Users group).
+        /// </summary>
+        public static string RemoveFromWindows_FpsPermission {
+            get {
+                return ResourceManager.GetString("RemoveFromWindows_FpsPermission", resourceCulture);
             }
         }
 

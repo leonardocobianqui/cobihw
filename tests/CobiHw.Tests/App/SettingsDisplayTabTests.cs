@@ -205,19 +205,20 @@ public sealed class SettingsDisplayTabTests : LocalizedTest
         Assert.False(settings.ShowFps);
         Assert.False(settings.IsDisplayPending);
         Assert.True(settings.HasFpsNotice);
-        Assert.Equal("O Windows não concedeu a permissão de administrador. O FPS continua desligado.", settings.FpsNotice);
+        Assert.Equal("O Windows não concedeu a permissão. O FPS continua desligado.", settings.FpsNotice);
 
         SetLanguage("en-US");
-        Assert.Equal("Windows did not grant administrator permission. FPS stays off.", settings.FpsNotice);
+        Assert.Equal("Windows did not grant the permission. FPS stays off.", settings.FpsNotice);
         SetLanguage(TestLanguage);
 
         settings.ShowFps = true;
         Assert.False(settings.HasFpsNotice);
         Assert.Null(settings.FpsNotice);
 
-        settings.ShowFpsNotice(nameof(Strings.Fps_RestartPending));
+        // Permission granted, waiting for the next sign-in: FPS stays checked.
+        settings.ShowFpsNotice(nameof(Strings.Fps_SignInPending));
         Assert.True(settings.ShowFps);
-        Assert.Equal("O FPS começa a ser medido na próxima vez que o cobihw abrir.", settings.FpsNotice);
+        Assert.Equal("Permissão concedida. Saia da conta do Windows e entre de novo, ou reinicie o computador, para o FPS começar a ser medido.", settings.FpsNotice);
 
         settings.RestoreDefaultsCommand.Execute(null);
         Assert.False(settings.ShowFps);
