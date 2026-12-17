@@ -1,0 +1,29 @@
+{
+  "Format": 1,
+  "Profiles": [
+    {
+      "Computer": "TEST-PC",
+      "UserId": "S-1-5-21-1000-1000-1000-1001",
+      "UserName": "tester",
+      "LastUsed": "2026-12-01T12:00:00\u002B00:00",
+      "History": {
+        "Devices": {
+          "7f0c2a51-3c1e-4c55-9a2b-1d2e3f405162": "Wi-Fi"
+        },
+        "Days": [
+          {
+            "Date": "2026-12-01",
+            "Received": 1500,
+            "Sent": 300,
+            "Devices": {
+              "7f0c2a51-3c1e-4c55-9a2b-1d2e3f405162": {
+                "Received": 1500,
+                "Sent": 300
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
