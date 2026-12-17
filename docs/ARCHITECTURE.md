@@ -10,7 +10,7 @@ An overview of how cobihw is put together: the projects, where each reading come
 | `src/CobiHw.Core.Windows` | Class library (`net10.0-windows`) | Windows hardware readers: P/Invoke, PDH, WMI and ETW. |
 | `src/CobiHw.Core.Linux` | Class library (`net10.0`) | Linux hardware readers: /proc and /sys only, no native libraries. |
 | `src/CobiHw.Presentation` | Class library (`net10.0`) | What every UI shares: `WidgetController` (the app's logic), view models (CommunityToolkit.Mvvm), settings and their file store, translations, text formatting and the widget's position and resize rules. No UI framework and no OS calls. |
-| `src/CobiHw.App` | WPF app (`cobihw.exe`) | Windows UI: widget, tray icon, windows, themes, and the Windows-only parts (startup entry, elevation, scheduled task, FPS). |
+| `src/CobiHw.App` | WPF app (`cobihw.exe`) | Windows UI: widget, tray icon, windows, themes, and the Windows-only parts (startup entry, FPS and its permission). |
 | `src/CobiHw.App.Linux` | Avalonia app (`cobihw`) | Linux UI: widget, tray icon, settings, appearance editor, speed test, network devices and network usage windows, plus the X11 calls Avalonia lacks (keep below, lower, click-through). |
 | `src/CobiHw.ConsoleTest` | Console app | Dumps one set of Core readings, handy for comparing against Task Manager. |
 | `tests/CobiHw.Tests` | xUnit v3 | Covers the Windows projects and Presentation; internals are exposed through `InternalsVisibleTo`. |
@@ -21,7 +21,7 @@ Dependencies point one way: App → Presentation and Core.Windows; App.Linux →
 
 ## App logic
 
-Both apps hand their work to `WidgetController`: it owns the settings and their saving, the view model the widget binds to, the loops below, and every change the tray menu, the widget and the settings window ask for. Each app implements `IWidgetHost`, the small interface through which the controller reaches the window, the tray, the theme and the startup entry. What's left in the apps is what only their platform has: creating windows and dialogs, and on Windows FPS, elevation, the startup entry and network change notifications. The controller reports each reading (`Sampled`) and each "Apply" (`SettingsApplied`) so the app can add those.
+Both apps hand their work to `WidgetController`: it owns the settings and their saving, the view model the widget binds to, the loops below, and every change the tray menu, the widget and the settings window ask for. Each app implements `IWidgetHost`, the small interface through which the controller reaches the window, the tray, the theme and the startup entry. What's left in the apps is what only their platform has: creating windows and dialogs, and on Windows FPS and its permission, the startup entry and network change notifications. The controller reports each reading (`Sampled`) and each "Apply" (`SettingsApplied`) so the app can add those.
 
 Each host also says what its platform offers (`PlatformFeatures`: FPS, monitor choice, interaction key, startup entry, speed test, the appearance editor) and which system it is. The settings window hides what's missing, and never changes a setting the platform can't act on: "Restore defaults" leaves those as they were, so a profile used on both systems keeps them. `HostSystem` picks the texts that name the system ("Windows disk", "System disk").
 
@@ -83,15 +83,15 @@ fdinfo only shows processes of the same user. Desktops, browsers and games run a
 
 The Linux readers take a root folder, `/` in production, so tests run them against a fake one (`FakeSystem`). The network session uses the boot time from `btime` in `/proc/stat`: Linux's uptime stops while suspended, so deriving the boot from it, as on Windows, would start a new session after every suspend. Speed and session math is shared by both platforms in `NetworkTraffic`.
 
-## FPS and elevation
+## FPS permission
 
-Real-time ETW sessions on the graphics providers require admin rights; the widget itself runs `asInvoker`. A scheduled task (`ElevatedTask`) bridges the two:
+Real-time ETW sessions on the graphics providers need administrator rights or membership in the built-in Performance Log Users group (`S-1-5-32-559`); only the NT Kernel Logger needs an administrator, and FPS doesn't use it. The app always runs `asInvoker` and never elevated: the group is what lets it read FPS (`FpsPermission`).
 
-1. Enabling FPS relaunches the app through UAC with `--register-task`. That instance creates the task and exits.
-2. The task runs `cobihw.exe --settings "<file>"` with highest privileges for the logged-on user. It's named after the user's SID, so multiple accounts on one PC don't collide.
-3. From then on, a normal start with FPS enabled triggers the task and exits; the elevated instance takes over. No further prompts.
+1. Turning FPS on with no permission starts `cobihw.exe --fps-permission grant <SID>` through UAC. That instance adds the account to the group with `NetLocalGroupAddMembers` and exits; it loads no settings, opens no window and uses no network. The account goes as a SID because on a standard account an administrator approves the prompt and the step runs as the administrator. The group is found by SID, so it works in any Windows language.
+2. Windows applies a group membership from the next sign-in, so until then FPS stays on and the settings window says to sign out and back in, or restart. `AddedToPerformanceLogUsers` records that the app added the account; if someone else did, the app doesn't take it out.
+3. **Remove cobihw from Windows** runs `--fps-permission revoke <SID>`, only when the app added the account.
 
-The task is bound to the executable path and settings file and is re-registered if the app moves. Disabling FPS or **Remove cobihw from Windows** deletes it.
+Versions up to 1.3.0 used a scheduled task that started the app elevated without a prompt; anything running as the user could replace the .exe and get administrator rights through it. This version never runs it (`LegacyFpsTask`): a start with its `--settings` argument exits at once, and while the task exists the app offers to delete it, along with granting the permission when FPS is on. Every elevated step deletes it first.
 
 ## Settings
 

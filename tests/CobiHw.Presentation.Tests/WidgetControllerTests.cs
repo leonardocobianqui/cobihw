@@ -215,6 +215,35 @@ public sealed class WidgetControllerTests : IDisposable
     }
 
     [Fact]
+    public void ExplainFps_WithoutTheSettingsWindow_KeepsFpsOn_AndLeavesTheNoticeToTheApp()
+    {
+        using WidgetController controller = Create(new AppSettings { Display = new DisplaySettings { ShowFps = true } });
+
+        Assert.False(controller.ExplainFps("Fps_SignInPending"));
+        Assert.True(controller.Settings.Display.ShowFps);
+    }
+
+    [Fact]
+    public void ExplainFps_WithTheSettingsWindowOpen_KeepsFpsCheckedAndExplainsWhy()
+    {
+        using WidgetController controller = Create(new AppSettings { Display = new DisplaySettings { ShowFps = true } });
+        controller.OpenSettings([], []);
+
+        Assert.True(controller.ExplainFps("Fps_SignInPending"));
+        Assert.True(controller.SettingsViewModel!.ShowFps);
+        Assert.True(controller.SettingsViewModel.HasFpsNotice);
+    }
+
+    [Fact]
+    public void AddedToPerformanceLogUsers_IsSavedAndReadBack()
+    {
+        using WidgetController controller = Create(new AppSettings { AddedToPerformanceLogUsers = true });
+        controller.Save();
+
+        Assert.True(_files.Saved().AddedToPerformanceLogUsers);
+    }
+
+    [Fact]
     public async Task Start_ReadsTheHardwareEverySecond_AndKeepsTheTrayTooltipCurrent()
     {
         using WidgetController controller = Create();

@@ -266,9 +266,6 @@
   <data name="Error_Copied" xml:space="preserve">
     <value>Скопировано</value>
   </data>
-  <data name="Task_Description" xml:space="preserve">
-    <value>cobihw: открывает виджет с правами администратора для измерения FPS.</value>
-  </data>
   <data name="App_UnexpectedError" xml:space="preserve">
     <value>cobihw: непредвиденная ошибка</value>
   </data>
@@ -564,19 +561,13 @@
     <value>FPS</value>
   </data>
   <data name="Display_FpsHint" xml:space="preserve">
-    <value>FPS измеряется автоматически, когда приложение на переднем плане выводит кадры. Пока поддерживаются только DirectX 9–12. Windows требует для этого права администратора: подтверждение запрашивается только один раз, при включении FPS.</value>
+    <value>FPS измеряется автоматически, когда приложение на переднем плане выводит кадры. Пока поддерживаются только DirectX 9–12. Windows разрешает такое измерение только учётным записям из группы «Пользователи журналов производительности»: при включении FPS cobihw один раз запрашивает это разрешение, и оно начинает действовать после выхода из учётной записи и повторного входа или после перезагрузки компьютера.</value>
   </data>
   <data name="Fps_Denied" xml:space="preserve">
-    <value>Windows не предоставила права администратора. FPS остаётся выключенным.</value>
-  </data>
-  <data name="Fps_RequiresAdmin" xml:space="preserve">
-    <value>Для FPS нужны права администратора, а эта учётная запись Windows не является администратором. FPS остаётся выключенным.</value>
+    <value>Windows не предоставила разрешение. FPS остаётся выключенным.</value>
   </data>
   <data name="Fps_Failed" xml:space="preserve">
     <value>Не удалось настроить разрешение для FPS. FPS остаётся выключенным.</value>
-  </data>
-  <data name="Fps_RestartPending" xml:space="preserve">
-    <value>FPS начнёт измеряться при следующем запуске cobihw.</value>
   </data>
   <data name="Format_FpsUnavailable" xml:space="preserve">
     <value>Не удалось запустить измерение FPS: {0}</value>
@@ -927,7 +918,7 @@
     <value>Удалить cobihw из Windows…</value>
   </data>
   <data name="General_RemoveFromWindowsHint" xml:space="preserve">
-    <value>Удаляет записи, созданные в Windows при включении измерения FPS и запуска вместе с Windows. Вне папки cobihw больше ничего не создаётся.</value>
+    <value>Удаляет то, что cobihw зарегистрировал в Windows: запуск вместе с Windows и разрешение для FPS. Вне папки cobihw больше ничего не создаётся.</value>
   </data>
   <data name="RemoveFromWindows_Question" xml:space="preserve">
     <value>Удалить из Windows то, что зарегистрировал cobihw?</value>
@@ -936,7 +927,7 @@
     <value>Запуск вместе с Windows</value>
   </data>
   <data name="RemoveFromWindows_FpsTask" xml:space="preserve">
-    <value>Запланированная задача FPS</value>
+    <value>Запланированная задача FPS (прежние версии)</value>
   </data>
   <data name="RemoveFromWindows_Note" xml:space="preserve">
     <value>«Запуск вместе с Windows» и FPS также будут выключены в настройках этого компьютера.</value>
@@ -948,7 +939,7 @@
     <value>Готово: в Windows ничего от cobihw не осталось. Чтобы удалить его, закройте программу и удалите папку.</value>
   </data>
   <data name="RemoveFromWindows_Failed" xml:space="preserve">
-    <value>Не удалось удалить запланированную задачу FPS. Попробуйте ещё раз; если не получится, удалите задачу «cobihw» в Планировщике заданий Windows.</value>
+    <value>Не удалось удалить то, что FPS зарегистрировал в Windows. Попробуйте ещё раз.</value>
   </data>
   <data name="Format_ListItem" xml:space="preserve">
     <value>• {0}</value>
@@ -1116,5 +1107,23 @@
   </data>
   <data name="Language_AutomaticLinux" xml:space="preserve">
     <value>Автоматически (язык системы)</value>
+  </data>
+  <data name="Fps_SignInPending" xml:space="preserve">
+    <value>Разрешение предоставлено. Выйдите из учётной записи Windows и войдите снова или перезагрузите компьютер, чтобы начать измерение FPS.</value>
+  </data>
+  <data name="Fps_PermissionMissing" xml:space="preserve">
+    <value>У этой учётной записи Windows нет разрешения на измерение FPS, поэтому FPS выключен. Включите его снова, чтобы запросить разрешение.</value>
+  </data>
+  <data name="Fps_LegacyTask" xml:space="preserve">
+    <value>Эта версия cobihw больше не запускается от имени администратора для измерения FPS. Чтобы завершить переход, Windows в последний раз запросит разрешение: запланированная задача, созданная прежними версиями, будет удалена, а если FPS включён, эта учётная запись получит разрешение на его измерение.</value>
+  </data>
+  <data name="Common_Continue" xml:space="preserve">
+    <value>Продолжить</value>
+  </data>
+  <data name="Common_NotNow" xml:space="preserve">
+    <value>Не сейчас</value>
+  </data>
+  <data name="RemoveFromWindows_FpsPermission" xml:space="preserve">
+    <value>Разрешение для FPS (группа «Пользователи журналов производительности»)</value>
   </data>
 </root>

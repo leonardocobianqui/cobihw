@@ -50,9 +50,6 @@ public partial class App : Application, IWidgetHost
     private static readonly TimeSpan HttpRequestTimeout = TimeSpan.FromSeconds(60);
     /// <summary>App icon inside the resources: tray, About and the title bar of the windows.</summary>
     internal static readonly Uri IconResource = new("pack://application:,,,/Assets/app.ico");
-    // ERROR_CANCELLED: the user declined the UAC prompt.
-    private const int ErrorCancelled = 1223;
-
     private SingleInstance? _singleInstance;
     private SettingsStore? _settingsStore;
     private AppSettings _settings = new();
@@ -75,8 +72,7 @@ public partial class App : Application, IWidgetHost
     private FpsMonitor? _fps;
     // True while the UAC prompt is open.
     private bool _fpsPermissionPending;
-    // Read by OnExit: restart elevated (FPS), or restart to load a settings file that was busy.
-    private bool _relaunchElevated;
+    // Read by OnExit: restart to load a settings file that was busy.
     private bool _relaunchAfterLoad;
     private string[] _startupArguments = [];
     private DispatcherTimer? _settingsRetryTimer;
@@ -106,25 +102,24 @@ public partial class App : Application, IWidgetHost
         DispatcherUnhandledException += OnDispatcherUnhandledException;
 
         _startupArguments = e.Args;
-        string? settingsPath = ElevatedTask.SettingsPathFrom(e.Args);
 
-        // Elevated helper run: only registers the FPS task and exits with the result.
-        if (e.Args.Contains(ElevatedTask.RegisterArgument))
+        // Elevated step: only changes the FPS permission, then exits with the result.
+        if (FpsPermission.TryRunStep(e.Args, out int exitCode))
         {
-            Shutdown(settingsPath is not null && RegisterTask(settingsPath) ? 0 : 1);
+            Shutdown(exitCode);
             return;
         }
 
-        ProfileIdentity identity = WindowsProfile.Current();
-        _settingsStore = settingsPath is null ? SettingsStore.CreateBesideExecutable(identity) : SettingsStore.At(settingsPath, identity);
-        _settings = _settingsStore.Load(SettingsLoadPatience);
-
-        // With FPS on, a normal launch hands over to the elevated scheduled task (no UAC prompt) and exits.
-        if (settingsPath is null && CanRelaunchElevated() && ElevatedTask.Run())
+        // Started by an earlier version's scheduled task, which would run the app as administrator.
+        if (LegacyFpsTask.IsItsLaunch(e.Args))
         {
             Shutdown();
             return;
         }
+
+        ProfileIdentity identity = WindowsProfile.Current();
+        _settingsStore = SettingsStore.CreateBesideExecutable(identity);
+        _settings = _settingsStore.Load(SettingsLoadPatience);
 
         // Another instance is running and was asked to show its widget.
         _singleInstance = SingleInstance.TryAcquire();
@@ -193,10 +188,11 @@ public partial class App : Application, IWidgetHost
 
         if (_settings.Display.ShowFps)
         {
-            EnableFps();
+            EnableFps(requestedNow: false);
         }
 
         controller.Start();
+        OfferLegacyTaskRemoval();
 
         if (_settingsStore.Access == SettingsAccess.FolderNotWritable)
         {
@@ -258,23 +254,12 @@ public partial class App : Application, IWidgetHost
         _singleInstance?.Dispose();
 
         // Runs after the single-instance lock is released, so the new process can take it.
-        if (_relaunchElevated)
-        {
-            ElevatedTask.Run();
-        }
-        else if (_relaunchAfterLoad)
+        if (_relaunchAfterLoad)
         {
             Relaunch();
         }
 
         base.OnExit(e);
-    }
-
-    // Runs in the elevated helper; the language is loaded so the task description is translated.
-    private static bool RegisterTask(string settingsPath)
-    {
-        Localizer.Instance.SetLanguage(SettingsStore.At(settingsPath, WindowsProfile.Current()).Load().Language);
-        return ElevatedTask.Register(ExecutablePath, settingsPath);
     }
 
     private void WatchSettingsFile()
@@ -584,131 +569,151 @@ public partial class App : Application, IWidgetHost
         }
     }
 
-    // True when the scheduled task starts this same .exe with this same settings file.
-    private bool CanRelaunchElevated() =>
-        _settings.Display.ShowFps && !Elevation.IsElevated && _settingsStore is not null && ElevatedTask.PointsTo(ExecutablePath, _settingsStore.FilePath);
-
-    // FPS needs admin rights; without them, permission is requested first.
-    private void EnableFps()
+    // Starts the FPS reading. Without the permission, it's asked for when the user just turned FPS on; at startup the
+    // app only explains, since an unexpected UAC prompt would come out of nowhere.
+    private void EnableFps(bool requestedNow)
     {
-        if (Elevation.IsElevated)
-        {
-            StartFps();
-        }
-        else
-        {
-            RequestFpsPermission();
-        }
-    }
-
-    // Makes sure the task points here, so the next start is already elevated.
-    private void StartFps()
-    {
-        if (_fps is not null || _settingsStore is null)
+        if (_fps is not null)
         {
             return;
-        }
-
-        if (!ElevatedTask.PointsTo(ExecutablePath, _settingsStore.FilePath))
-        {
-            ElevatedTask.Register(ExecutablePath, _settingsStore.FilePath);
         }
 
         try
         {
             _fps = FpsMonitor.Start();
+            return;
+        }
+        catch (UnauthorizedAccessException) when (!FpsPermission.InCurrentSignIn())
+        {
         }
         catch (Exception exception)
         {
             _trayIcon?.ShowNotification(Strings.Metric_Fps, Localizer.Format(Strings.Format_FpsUnavailable, exception.Message), isError: true);
+            return;
+        }
+
+        if (_settings.AddedToPerformanceLogUsers)
+        {
+            // Granted earlier; it applies from the next sign-in.
+            if (requestedNow)
+            {
+                ExplainFps(nameof(Strings.Fps_SignInPending));
+            }
+        }
+        else if (requestedNow)
+        {
+            RequestFpsPermission();
+        }
+        else if (!LegacyFpsTask.ExistsFor(FpsPermission.CurrentUser()))
+        {
+            // With an earlier version's task, OfferLegacyTaskRemoval asks for the permission instead.
+            RejectFps(nameof(Strings.Fps_PermissionMissing));
         }
     }
 
-    // Also removes the task, so the app stops starting elevated.
     private void DisableFps()
     {
         _fps?.Dispose();
         _fps = null;
         _controller?.ViewModel.ApplyFps(null);
-
-        if (_settingsStore is not null && ElevatedTask.PointsTo(ExecutablePath, _settingsStore.FilePath))
-        {
-            ElevatedTask.Delete();
-        }
     }
 
-    // Registers the task through a UAC prompt, then restarts elevated.
+    // One UAC prompt adds this account to Performance Log Users; FPS starts from the next sign-in.
     private async void RequestFpsPermission()
     {
-        if (_fpsPermissionPending || _settingsStore is null)
+        if (_fpsPermissionPending)
         {
-            return;
-        }
-
-        if (!Elevation.CanElevate)
-        {
-            RejectFps(nameof(Strings.Fps_RequiresAdmin));
             return;
         }
 
         _fpsPermissionPending = true;
-        string? noticeKey;
+        FpsPermissionResult result;
 
         try
         {
-            noticeKey = await RegisterTaskElevatedAsync(_settingsStore.FilePath);
+            result = await FpsPermission.RequestAsync(FpsPermissionStep.Grant);
         }
         finally
         {
             _fpsPermissionPending = false;
         }
 
-        if (noticeKey is not null)
+        AfterFpsGrant(result);
+    }
+
+    // Keeps FPS on while the permission waits for the next sign-in, and turns it off when there's none.
+    private void AfterFpsGrant(FpsPermissionResult result)
+    {
+        switch (result)
         {
-            RejectFps(noticeKey);
+            case FpsPermissionResult.Granted:
+                _settings.AddedToPerformanceLogUsers = true;
+                _controller?.Save();
+                ExplainFps(nameof(Strings.Fps_SignInPending));
+                break;
+
+            // Someone put the account in the group before; this sign-in may already carry it.
+            case FpsPermissionResult.AlreadyGranted when FpsPermission.InCurrentSignIn():
+                EnableFps(requestedNow: false);
+                break;
+
+            case FpsPermissionResult.AlreadyGranted:
+                ExplainFps(nameof(Strings.Fps_SignInPending));
+                break;
+
+            case FpsPermissionResult.Declined:
+                RejectFps(nameof(Strings.Fps_Denied));
+                break;
+
+            default:
+                RejectFps(nameof(Strings.Fps_Failed));
+                break;
+        }
+    }
+
+    // Versions up to 1.3.0 left a scheduled task that starts the app as administrator. One UAC prompt deletes it and,
+    // with FPS on, grants the permission that replaces it. Declined, it's offered again at the next start.
+    private async void OfferLegacyTaskRemoval()
+    {
+        if (!LegacyFpsTask.ExistsFor(FpsPermission.CurrentUser()))
+        {
             return;
         }
 
-        RelaunchElevated();
-    }
+        int choice = MessageWindow.Show(
+            null,
+            TrayTooltip.Title,
+            Strings.Fps_LegacyTask,
+            [Strings.Common_Continue, Strings.Common_NotNow],
+            MessageBoxImage.Information);
 
-    // Runs this .exe as admin only to create the task; returns the notice to show, or null on success.
-    private static async Task<string?> RegisterTaskElevatedAsync(string settingsPath)
-    {
-        var startInfo = new ProcessStartInfo(ExecutablePath, ElevatedTask.RegisterArguments(settingsPath))
+        // FPS on but not measured: the task was all it had, so the permission comes in the same prompt.
+        bool needsPermission = _settings.Display.ShowFps && _fps is null;
+
+        if (choice != 0)
         {
-            UseShellExecute = true,
-            Verb = "runas",
-        };
-
-        try
-        {
-            using Process? process = Process.Start(startInfo);
-
-            if (process is null)
+            if (needsPermission)
             {
-                return nameof(Strings.Fps_Failed);
+                RejectFps(nameof(Strings.Fps_PermissionMissing));
             }
 
-            await process.WaitForExitAsync();
-            return process.ExitCode == 0 ? null : nameof(Strings.Fps_Failed);
+            return;
         }
-        catch (Win32Exception exception) when (exception.NativeErrorCode == ErrorCancelled)
+
+        FpsPermissionResult result = await FpsPermission.RequestAsync(needsPermission ? FpsPermissionStep.Grant : FpsPermissionStep.Clean);
+
+        if (needsPermission)
         {
-            return nameof(Strings.Fps_Denied);
+            AfterFpsGrant(result);
         }
     }
 
-    // If the settings window stays open (pending changes), the restart is postponed and the user is told.
-    private void RelaunchElevated()
+    // FPS stays on and the reason shows: in the settings window if it's open, otherwise in a notification.
+    private void ExplainFps(string noticeKey)
     {
-        _relaunchElevated = true;
-        RequestExit();
-
-        if (_settingsWindow is not null)
+        if (_controller is not null && !_controller.ExplainFps(noticeKey))
         {
-            _relaunchElevated = false;
-            _controller?.SettingsViewModel?.ShowFpsNotice(nameof(Strings.Fps_RestartPending));
+            _trayIcon?.ShowNotification(Strings.Metric_Fps, Localizer.Instance[noticeKey], isError: false);
         }
     }
 
@@ -841,8 +846,9 @@ public partial class App : Application, IWidgetHost
         settingsViewModel.HasOtherProfiles = _controller.OtherProfiles().Count > 0;
     }
 
-    // Removes what the app registered in Windows: the startup entry and the FPS task.
-    private void RemoveFromWindows()
+    // Removes what the app registered in Windows: the startup entry, the FPS permission it added and the scheduled task
+    // earlier versions created. The last two take one UAC prompt.
+    private async void RemoveFromWindows()
     {
         if (_settingsWindow is null || _controller is null)
         {
@@ -850,15 +856,21 @@ public partial class App : Application, IWidgetHost
         }
 
         bool startup = StartupRegistration.IsEnabled();
-        bool task = ElevatedTask.Exists();
+        bool permission = _settings.AddedToPerformanceLogUsers;
+        bool task = LegacyFpsTask.ExistsFor(FpsPermission.CurrentUser());
 
-        if (!startup && !task)
+        if (!startup && !permission && !task)
         {
             MessageWindow.Show(_settingsWindow, Strings.Settings_Title, Strings.RemoveFromWindows_Nothing, MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
-        IEnumerable<string> items = new[] { (startup, Strings.RemoveFromWindows_Startup), (task, Strings.RemoveFromWindows_FpsTask) }
+        IEnumerable<string> items = new[]
+            {
+                (startup, Strings.RemoveFromWindows_Startup),
+                (permission, Strings.RemoveFromWindows_FpsPermission),
+                (task, Strings.RemoveFromWindows_FpsTask),
+            }
             .Where(item => item.Item1)
             .Select(item => Localizer.Format(Strings.Format_ListItem, item.Item2));
         string question = string.Join(Environment.NewLine + Environment.NewLine, Strings.RemoveFromWindows_Question, string.Join(Environment.NewLine, items));
@@ -877,14 +889,29 @@ public partial class App : Application, IWidgetHost
             DisableFps();
         }
 
-        bool removed = !ElevatedTask.Exists() || ElevatedTask.Delete();
+        bool removed = true;
+
+        if (permission || task)
+        {
+            removed = await FpsPermission.RequestAsync(permission ? FpsPermissionStep.Revoke : FpsPermissionStep.Clean) == FpsPermissionResult.Done;
+
+            if (removed)
+            {
+                _settings.AddedToPerformanceLogUsers = false;
+            }
+        }
+
         _controller.Save();
-        MessageWindow.Show(
-            _settingsWindow,
-            Strings.Settings_Title,
-            removed ? Strings.RemoveFromWindows_Done : Strings.RemoveFromWindows_Failed,
-            MessageBoxButton.OK,
-            removed ? MessageBoxImage.Information : MessageBoxImage.Warning);
+
+        if (_settingsWindow is not null)
+        {
+            MessageWindow.Show(
+                _settingsWindow,
+                Strings.Settings_Title,
+                removed ? Strings.RemoveFromWindows_Done : Strings.RemoveFromWindows_Failed,
+                MessageBoxButton.OK,
+                removed ? MessageBoxImage.Information : MessageBoxImage.Warning);
+        }
     }
 
     // One window at a time. Its state follows each reading through the controller until the window closes.
@@ -995,7 +1022,7 @@ public partial class App : Application, IWidgetHost
 
         if (change.After.Display.ShowFps)
         {
-            EnableFps();
+            EnableFps(requestedNow: true);
         }
         else
         {

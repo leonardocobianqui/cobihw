@@ -367,6 +367,15 @@ public sealed class WidgetController : IDisposable
         return explained;
     }
 
+    /// <summary>Shows why FPS isn't measured yet, keeping it on.</summary>
+    /// <param name="noticeKey">Text key explaining why.</param>
+    /// <returns>False when no settings window is open to explain it, so the app has to tell the user another way.</returns>
+    public bool ExplainFps(string noticeKey)
+    {
+        SettingsViewModel?.ShowFpsNotice(noticeKey);
+        return SettingsViewModel is not null;
+    }
+
     /// <summary>Turns FPS off without a notice (the user removed what it needs); the caller saves.</summary>
     public void ClearFps()
     {

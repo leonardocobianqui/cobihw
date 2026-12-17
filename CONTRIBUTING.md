@@ -128,6 +128,9 @@ The website lists the latest releases with their notes, so every release uses th
 ### Fixed
 - ...
 
+### Security
+- ...
+
 ### Downloads
 | File | Windows | Requires |
 | --- | --- | --- |

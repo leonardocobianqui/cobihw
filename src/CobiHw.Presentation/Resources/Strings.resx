@@ -341,10 +341,6 @@
     <value>Copied</value>
     <comment>Button after copying</comment>
   </data>
-  <data name="Task_Description" xml:space="preserve">
-    <value>cobihw: opens the widget with administrator permission to measure FPS.</value>
-    <comment>Description of the FPS scheduled task (shown in Task Scheduler)</comment>
-  </data>
   <data name="App_UnexpectedError" xml:space="preserve">
     <value>cobihw: unexpected error</value>
     <comment>Title of the unexpected error window</comment>
@@ -737,24 +733,16 @@
     <comment>FPS item (frames per second); the same in every language</comment>
   </data>
   <data name="Display_FpsHint" xml:space="preserve">
-    <value>FPS is read automatically when the app in the foreground is drawing frames. For now, only DirectX 9 to 12 are read. Windows requires administrator permission for this: it asks for confirmation only once, when you turn FPS on.</value>
+    <value>FPS is read automatically when the app in the foreground is drawing frames. For now, only DirectX 9 to 12 are read. Windows only allows this reading for accounts in the Performance Log Users group: when you turn FPS on, cobihw asks for this permission once, and it applies after you sign out and back in, or restart the computer.</value>
     <comment>FPS hint in the Display tab</comment>
   </data>
   <data name="Fps_Denied" xml:space="preserve">
-    <value>Windows did not grant administrator permission. FPS stays off.</value>
+    <value>Windows did not grant the permission. FPS stays off.</value>
     <comment>Warning: UAC prompt declined</comment>
-  </data>
-  <data name="Fps_RequiresAdmin" xml:space="preserve">
-    <value>FPS needs administrator permission, and this Windows account is not an administrator. FPS stays off.</value>
-    <comment>Warning: the account isn't an administrator</comment>
   </data>
   <data name="Fps_Failed" xml:space="preserve">
     <value>Could not set up the FPS permission. FPS stays off.</value>
-    <comment>Warning: the scheduled task couldn't be created</comment>
-  </data>
-  <data name="Fps_RestartPending" xml:space="preserve">
-    <value>FPS starts being measured the next time cobihw opens.</value>
-    <comment>Warning: FPS is on, but the app hasn't restarted yet</comment>
+    <comment>Warning: the account couldn't be added to Performance Log Users</comment>
   </data>
   <data name="Format_FpsUnavailable" xml:space="preserve">
     <value>Could not start reading FPS: {0}</value>
@@ -1221,7 +1209,7 @@
     <comment>Button</comment>
   </data>
   <data name="General_RemoveFromWindowsHint" xml:space="preserve">
-    <value>Deletes the entries created inside Windows when FPS reading and start with Windows were turned on. Nothing else is written outside the cobihw folder.</value>
+    <value>Deletes what cobihw registered in Windows: start with Windows and the FPS permission. Nothing else is written outside the cobihw folder.</value>
     <comment>Hint</comment>
   </data>
   <data name="RemoveFromWindows_Question" xml:space="preserve">
@@ -1233,7 +1221,7 @@
     <comment>List item</comment>
   </data>
   <data name="RemoveFromWindows_FpsTask" xml:space="preserve">
-    <value>FPS scheduled task</value>
+    <value>FPS scheduled task (earlier versions)</value>
     <comment>List item</comment>
   </data>
   <data name="RemoveFromWindows_Note" xml:space="preserve">
@@ -1249,7 +1237,7 @@
     <comment>Warning</comment>
   </data>
   <data name="RemoveFromWindows_Failed" xml:space="preserve">
-    <value>Could not delete the FPS scheduled task. Try again; if it keeps failing, delete the "cobihw" task in Windows Task Scheduler.</value>
+    <value>Could not remove what FPS registered in Windows. Try again.</value>
     <comment>Warning</comment>
   </data>
   <data name="Format_ListItem" xml:space="preserve">
@@ -1473,5 +1461,29 @@
   <data name="Language_AutomaticLinux" xml:space="preserve">
     <value>Automatic (system language)</value>
     <comment>Language box option on Linux</comment>
+  </data>
+  <data name="Fps_SignInPending" xml:space="preserve">
+    <value>Permission granted. Sign out of Windows and back in, or restart the computer, for FPS to start being measured.</value>
+    <comment>Notice: FPS is on; the permission applies from the next sign-in</comment>
+  </data>
+  <data name="Fps_PermissionMissing" xml:space="preserve">
+    <value>This Windows account doesn't have the permission to read FPS, so FPS was turned off. Turn it on again to ask for the permission.</value>
+    <comment>Warning: FPS was on, but this account doesn't have the permission</comment>
+  </data>
+  <data name="Fps_LegacyTask" xml:space="preserve">
+    <value>This version of cobihw no longer runs as administrator to measure FPS. To complete the change, Windows will ask for permission one last time: the scheduled task earlier versions created is deleted and, with FPS on, this account gets the permission to read FPS.</value>
+    <comment>Shown at startup while an earlier version's scheduled task exists</comment>
+  </data>
+  <data name="Common_Continue" xml:space="preserve">
+    <value>Continue</value>
+    <comment>Button</comment>
+  </data>
+  <data name="Common_NotNow" xml:space="preserve">
+    <value>Not now</value>
+    <comment>Button</comment>
+  </data>
+  <data name="RemoveFromWindows_FpsPermission" xml:space="preserve">
+    <value>FPS permission (Performance Log Users group)</value>
+    <comment>List item</comment>
   </data>
 </root>

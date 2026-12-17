@@ -96,11 +96,11 @@ public sealed partial class LocalizationTests : LocalizedTest
         Assert.Equal("Travar posição e tamanho", Strings.Tray_LockPosition);
 
         SetLanguage("en-US");
-        Assert.Equal("cobihw: opens the widget with administrator permission to measure FPS.", Strings.Task_Description);
+        Assert.Equal("Permission granted. Sign out of Windows and back in, or restart the computer, for FPS to start being measured.", Strings.Fps_SignInPending);
         Assert.Equal("Copy details", Strings.Error_CopyDetails);
 
         SetLanguage("ru-RU");
-        Assert.StartsWith("cobihw: открывает", Strings.Task_Description, StringComparison.Ordinal);
+        Assert.StartsWith("Разрешение предоставлено.", Strings.Fps_SignInPending, StringComparison.Ordinal);
         Assert.Equal("Скопировано", Strings.Error_Copied);
     }
 }

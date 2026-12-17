@@ -72,6 +72,11 @@ public sealed class AppSettings
     public NetworkSessionState? NetworkSession { get; set; }
     /// <summary>Last speed test result, shown until a new test runs.</summary>
     public SpeedTestResult? LastSpeedTest { get; set; }
+    /// <summary>
+    /// The app put this Windows account in Performance Log Users, the group that allows the FPS reading. Only then does
+    /// "Remove from Windows" take the account out of it again.
+    /// </summary>
+    public bool AddedToPerformanceLogUsers { get; set; }
 
     /// <summary>Settings for a computer or user without a profile, copied from the most recent profile.</summary>
     /// <remarks>Hardware-specific choices (disk, GPU, network devices, FPS task) and the window position start fresh.</remarks>

@@ -266,9 +266,6 @@
   <data name="Error_Copied" xml:space="preserve">
     <value>Copiado</value>
   </data>
-  <data name="Task_Description" xml:space="preserve">
-    <value>cobihw: abre o widget com permissão de administrador para medir o FPS.</value>
-  </data>
   <data name="App_UnexpectedError" xml:space="preserve">
     <value>cobihw: erro inesperado</value>
   </data>
@@ -564,19 +561,13 @@ O recurso "Travar posição e tamanho" (menu do ícone) impede mudanças.</value
     <value>FPS</value>
   </data>
   <data name="Display_FpsHint" xml:space="preserve">
-    <value>A leitura de FPS ocorre automaticamente ao identificar geração de quadros em primeiro plano. Por enquanto, só faz a leitura com DirectX 9 a 12. Por exigência do Windows, o cobihw precisa de permissão de administrador: o Windows pede confirmação uma única vez, ao ligar o FPS.</value>
+    <value>A leitura de FPS ocorre automaticamente ao identificar geração de quadros em primeiro plano. Por enquanto, só faz a leitura com DirectX 9 a 12. O Windows só libera essa leitura para contas do grupo Usuários de log de desempenho: ao ligar o FPS, o cobihw pede essa permissão uma única vez, e ela passa a valer depois de sair e entrar de novo na conta, ou de reiniciar o computador.</value>
   </data>
   <data name="Fps_Denied" xml:space="preserve">
-    <value>O Windows não concedeu a permissão de administrador. O FPS continua desligado.</value>
-  </data>
-  <data name="Fps_RequiresAdmin" xml:space="preserve">
-    <value>O FPS precisa de permissão de administrador, e esta conta do Windows não é administradora. O FPS continua desligado.</value>
+    <value>O Windows não concedeu a permissão. O FPS continua desligado.</value>
   </data>
   <data name="Fps_Failed" xml:space="preserve">
     <value>Não foi possível configurar a permissão do FPS. O FPS continua desligado.</value>
-  </data>
-  <data name="Fps_RestartPending" xml:space="preserve">
-    <value>O FPS começa a ser medido na próxima vez que o cobihw abrir.</value>
   </data>
   <data name="Format_FpsUnavailable" xml:space="preserve">
     <value>Não foi possível iniciar a leitura de FPS: {0}</value>
@@ -927,7 +918,7 @@ O recurso "Travar posição e tamanho" (menu do ícone) impede mudanças.</value
     <value>Remover o cobihw do Windows…</value>
   </data>
   <data name="General_RemoveFromWindowsHint" xml:space="preserve">
-    <value>Apaga os registros que foram criados internamente no Windows ao ligar a leitura de FPS e a inicialização com o Windows. Nenhum outro registro é gerado fora da pasta do cobihw.</value>
+    <value>Apaga o que o cobihw registrou no Windows: a inicialização com o Windows e a permissão do FPS. Nenhum outro registro é gerado fora da pasta do cobihw.</value>
   </data>
   <data name="RemoveFromWindows_Question" xml:space="preserve">
     <value>Remover do Windows o que o cobihw registrou?</value>
@@ -936,7 +927,7 @@ O recurso "Travar posição e tamanho" (menu do ícone) impede mudanças.</value
     <value>Iniciar com o Windows</value>
   </data>
   <data name="RemoveFromWindows_FpsTask" xml:space="preserve">
-    <value>Tarefa agendada do FPS</value>
+    <value>Tarefa agendada do FPS (versões anteriores)</value>
   </data>
   <data name="RemoveFromWindows_Note" xml:space="preserve">
     <value>"Iniciar com o Windows" e o FPS também ficam desligados nas configurações deste computador.</value>
@@ -948,7 +939,7 @@ O recurso "Travar posição e tamanho" (menu do ícone) impede mudanças.</value
     <value>Pronto: nada do cobihw ficou registrado no Windows. Para removê-lo, feche o programa e apague a pasta.</value>
   </data>
   <data name="RemoveFromWindows_Failed" xml:space="preserve">
-    <value>Não foi possível apagar a tarefa agendada do FPS. Tente de novo; se continuar, apague a tarefa "cobihw" no Agendador de Tarefas do Windows.</value>
+    <value>Não foi possível remover o que o FPS registrou no Windows. Tente de novo.</value>
   </data>
   <data name="Format_ListItem" xml:space="preserve">
     <value>• {0}</value>
@@ -1116,5 +1107,23 @@ O recurso "Travar posição e tamanho" (menu do ícone) impede mudanças.</value
   </data>
   <data name="Language_AutomaticLinux" xml:space="preserve">
     <value>Automático (idioma do sistema)</value>
+  </data>
+  <data name="Fps_SignInPending" xml:space="preserve">
+    <value>Permissão concedida. Saia da conta do Windows e entre de novo, ou reinicie o computador, para o FPS começar a ser medido.</value>
+  </data>
+  <data name="Fps_PermissionMissing" xml:space="preserve">
+    <value>Esta conta do Windows não tem a permissão para ler o FPS, então ele foi desligado. Ligue o FPS de novo para pedir a permissão.</value>
+  </data>
+  <data name="Fps_LegacyTask" xml:space="preserve">
+    <value>Esta versão do cobihw não roda mais como administrador para medir o FPS. Para concluir a mudança, o Windows vai pedir permissão uma última vez: a tarefa agendada que as versões anteriores criaram é apagada e, com o FPS ligado, esta conta passa a ter a permissão para ler o FPS.</value>
+  </data>
+  <data name="Common_Continue" xml:space="preserve">
+    <value>Continuar</value>
+  </data>
+  <data name="Common_NotNow" xml:space="preserve">
+    <value>Agora não</value>
+  </data>
+  <data name="RemoveFromWindows_FpsPermission" xml:space="preserve">
+    <value>Permissão do FPS (grupo Usuários de log de desempenho)</value>
   </data>
 </root>

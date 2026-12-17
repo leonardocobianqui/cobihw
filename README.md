@@ -58,7 +58,7 @@ Not sure which Windows you have? Check **Settings → System → About → Syste
 
 ### Notes
 
-- **FPS** relies on Windows graphics events, which require administrator rights. The first time you enable it, Windows asks once; cobihw then registers a scheduled task so later starts don't prompt again. **Settings → General → Remove cobihw from Windows** removes the task and the startup entry.
+- **FPS** relies on Windows graphics events, which Windows only lets administrators and members of the Performance Log Users group read. The first time you enable it, Windows asks once to add your account to that group, and FPS starts after you sign out and back in, or restart the computer; cobihw itself never runs as administrator. On a standard account, an administrator's password approves it. **Settings → General → Remove cobihw from Windows** takes your account out of the group, if cobihw added it, and removes the startup entry.
 - **Wi-Fi details** (network name, signal, channel) need the Location permission on recent Windows versions. The network devices window links straight to that setting.
 - **GPU temperature** shows up only when the graphics driver reports it.
 
