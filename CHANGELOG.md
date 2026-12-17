@@ -10,6 +10,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - FPS no longer runs cobihw as administrator. Turning it on asks Windows once to add your account to the Performance Log Users group, and FPS starts after you sign out and back in, or restart the computer. It now also works on standard accounts, with an administrator's password.
 
+### Fixed
+
+- A settings file with a missing or null value (for example, in the network devices) stopped cobihw at every start. Now only the damaged section goes back to the defaults, a copy of the file is kept as `cobihw.settings.json.invalid`, and when it opens cobihw says which sections were reset and where the copy is, with buttons to copy the path and open the folder.
+- An empty ping address saved with the ping on stopped cobihw at every start. Now the ping just gets no answer.
+- A damaged day in the network usage history stopped cobihw at every start. Now only that day is dropped, after a copy of the file is kept as `cobihw.history.json.invalid`.
+- A settings file from a newer version of cobihw is opened read-only instead of being overwritten.
+
 ### Security
 
 - Versions up to 1.3.0 measured FPS through a scheduled task that started cobihw as administrator without a prompt, so anything running under your account could replace cobihw.exe and get administrator rights through it. This version no longer uses the task, and on its first start offers to delete it.

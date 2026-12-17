@@ -1126,4 +1126,28 @@
   <data name="RemoveFromWindows_FpsPermission" xml:space="preserve">
     <value>Разрешение для FPS (группа «Пользователи журналов производительности»)</value>
   </data>
+  <data name="Format_SettingsRepaired" xml:space="preserve">
+    <value>Часть файла настроек программы содержала ошибки и была сброшена к значениям по умолчанию: {0}. Копия файла сохранена здесь:</value>
+  </data>
+  <data name="Settings_NewerFormat" xml:space="preserve">
+    <value>Этот файл настроек создан более новой версией cobihw. Он открыт только для чтения, и ничего из этого сеанса не будет сохранено.</value>
+  </data>
+  <data name="SettingsPart_Windows" xml:space="preserve">
+    <value>Положение и размер окон</value>
+  </data>
+  <data name="SettingsPart_SpeedTest" xml:space="preserve">
+    <value>Последний тест скорости</value>
+  </data>
+  <data name="SettingsPart_NetworkSession" xml:space="preserve">
+    <value>Трафик сетевой сессии</value>
+  </data>
+  <data name="SettingsPart_Everything" xml:space="preserve">
+    <value>Все настройки этого компьютера</value>
+  </data>
+  <data name="Common_CopyPath" xml:space="preserve">
+    <value>Копировать путь</value>
+  </data>
+  <data name="Common_OpenFolder" xml:space="preserve">
+    <value>Открыть папку</value>
+  </data>
 </root>

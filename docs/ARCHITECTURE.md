@@ -99,7 +99,9 @@ Versions up to 1.3.0 used a scheduled task that started the app elevated without
 
 - **Profiles:** one profile per computer and Windows user. A new machine inherits the personal choices (look, items, language) but not the hardware-bound ones (position, disk, GPU, network devices).
 - **Atomic writes:** a `.lock` file serializes writers across instances; data goes to a `.tmp` file that then replaces the original.
-- **Contention and corruption:** if another process holds the file, the app starts read-only with defaults and relaunches once it can read it. A corrupt file is set aside as `.invalid`.
+- **Contention and corruption:** if another process holds the file, the app starts read-only with defaults and relaunches once it can read it. A file that isn't JSON is set aside as `.invalid`.
+- **Damaged content:** reading is strict: no null where the type doesn't allow it, no missing constructor parameter, no enum as a number (`ProfileFile.JsonOptions`). `JsonRepair` first drops null items from lists and dictionaries, then reads this computer's profile section by section: a top-level property the strict reading rejects goes back to its default and the rest is kept. The file is copied to `.invalid` before the next save replaces it. At start the app names the reset sections by the settings tab they belong to, with their names in the file (`SettingsNotice`), and shows the copy's path with buttons to copy it and open its folder. The history drops damaged days and names one by one, the same way.
+- **Newer format:** a file whose `Format` is newer than this version's is read but never written, and the history beside it isn't written either; the app says so at start, with the file's path.
 - **Migration:** files from older versions are upgraded on load.
 
 Settings are also flushed every minute and on exit, skipping unchanged state.

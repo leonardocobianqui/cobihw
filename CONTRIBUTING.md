@@ -104,6 +104,7 @@ To add a language: create `Strings.<culture>.resx` with every key, add the cultu
 
 1. Update `Version` and `ReleaseDate` in `Directory.Build.props`.
 2. Add the version to `CHANGELOG.md`.
+   - If the release changes what goes into the settings or history file, build and run `dotnet run --project tests/CobiHw.Presentation.Tests -c Release -- -explicit only -method "*WriteFixturesForThisVersion"`. It writes `settings-<version>.json` and `history-<version>.json`, with every field filled, to `tests/CobiHw.Presentation.Tests/Fixtures`; commit them. Every file there has to keep loading without anything being repaired, so a later version can't make an existing field required by accident.
 3. Run `pwsh ./publish.ps1` (PowerShell 7). It creates, in `publish/<version>`:
    - `cobihw-<version>-portable-win-x64.zip` and `...-win-x86.zip`: include .NET.
    - `cobihw-<version>-framework-dependent-win-x64.zip` and `...-win-x86.zip`: need the .NET 10 Desktop Runtime of the same architecture.

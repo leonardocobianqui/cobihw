@@ -44,7 +44,8 @@ public sealed class HistoryExportTests
         HistoryExport.WriteJson(History(), stream);
 
         JsonObject document = JsonNode.Parse(stream.ToArray())!.AsObject();
-        NetworkHistory exported = HistoryJson.FromNode(document["History"]);
+        NetworkHistory exported = HistoryJson.FromNode(document["History"], out bool repaired);
+        Assert.False(repaired);
 
         Assert.Equal(1, (int)document["Format"]!);
         Assert.Null(document["Computer"]);

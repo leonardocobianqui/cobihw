@@ -1126,4 +1126,28 @@ O recurso "Travar posição e tamanho" (menu do ícone) impede mudanças.</value
   <data name="RemoveFromWindows_FpsPermission" xml:space="preserve">
     <value>Permissão do FPS (grupo Usuários de log de desempenho)</value>
   </data>
+  <data name="Format_SettingsRepaired" xml:space="preserve">
+    <value>Parte do arquivo de configurações do programa estava com erros e voltou ao padrão: {0}. Uma cópia do arquivo foi guardada em:</value>
+  </data>
+  <data name="Settings_NewerFormat" xml:space="preserve">
+    <value>Este arquivo de configurações é de uma versão mais nova do cobihw. Ele foi aberto só para leitura, e nada desta sessão será salvo.</value>
+  </data>
+  <data name="SettingsPart_Windows" xml:space="preserve">
+    <value>Posição e tamanho das janelas</value>
+  </data>
+  <data name="SettingsPart_SpeedTest" xml:space="preserve">
+    <value>Último teste de velocidade</value>
+  </data>
+  <data name="SettingsPart_NetworkSession" xml:space="preserve">
+    <value>Consumo da sessão de rede</value>
+  </data>
+  <data name="SettingsPart_Everything" xml:space="preserve">
+    <value>Todas as configurações deste computador</value>
+  </data>
+  <data name="Common_CopyPath" xml:space="preserve">
+    <value>Copiar caminho</value>
+  </data>
+  <data name="Common_OpenFolder" xml:space="preserve">
+    <value>Abrir pasta</value>
+  </data>
 </root>

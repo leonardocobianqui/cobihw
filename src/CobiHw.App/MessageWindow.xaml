@@ -20,6 +20,15 @@
             <Setter Property="LineHeight" Value="19" />
         </Style>
 
+        <!-- Full path of a file the message is about, under the text; the footer has buttons to copy it and open its folder. -->
+        <Style x:Key="Path" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,8,0,0" />
+            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="LineHeight" Value="17" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
         <!-- Extra information under the question, in the hint style. -->
         <Style x:Key="Note" TargetType="TextBlock">
             <Setter Property="Margin" Value="0,12,0,0" />
@@ -31,12 +40,16 @@
     </Window.Resources>
 
     <DockPanel>
-        <!-- Buttons in the footer band; the first one is the primary. -->
+        <!-- Buttons in the footer band: on the left, the ones for the path, which don't close the window; on the right, the answers,
+             the first one being the primary. -->
         <Border DockPanel.Dock="Bottom" Style="{DynamicResource FooterBand}">
-            <StackPanel x:Name="ButtonPanel" HorizontalAlignment="Right" Orientation="Horizontal" />
+            <DockPanel LastChildFill="False">
+                <StackPanel x:Name="PathPanel" DockPanel.Dock="Left" Orientation="Horizontal" />
+                <StackPanel x:Name="ButtonPanel" DockPanel.Dock="Right" Orientation="Horizontal" />
+            </DockPanel>
         </Border>
 
-        <!-- Paragraphs of the message and the note. -->
+        <!-- Paragraphs of the message, the path and the note. -->
         <StackPanel x:Name="Body" Margin="20,8,20,20" />
     </DockPanel>
 </Window>

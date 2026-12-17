@@ -26,4 +26,6 @@ public enum SettingsAccess
     FileInUse,
     /// <summary>The app folder is read-only (e.g. Program Files); nothing is saved this session.</summary>
     FolderNotWritable,
+    /// <summary>The file was written by a newer version; it's read, but nothing is saved this session.</summary>
+    NewerFormat,
 }

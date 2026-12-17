@@ -32,6 +32,28 @@ public sealed class HistoryStoreTests : IDisposable
         Assert.Equal("Wi-Fi", loaded.DeviceNames[Wifi]);
     }
 
+    // Reproduced crash: a null day aborted every start with NullReferenceException.
+    [Fact]
+    public void DamagedDaysAndNames_AreDropped_TheRestIsKept_AndTheFileIsCopiedFirst()
+    {
+        File.WriteAllText(FilePath, """
+            { "Format": 1, "Profiles": [ { "Computer": "TEST-PC", "UserId": "uid:1000", "UserName": "tester", "History": {
+              "Devices": { "00000000-0000-0000-0000-000000000001": "Wi-Fi", "not-a-guid": "x", "00000000-0000-0000-0000-000000000002": null },
+              "Days": [
+                null,
+                { "Date": "2026-12-14", "Sent": 3 },
+                { "Date": "2026-12-15", "Received": 10, "Sent": 1, "Devices": { "00000000-0000-0000-0000-000000000001": null } } ] } } ] }
+            """);
+        string original = File.ReadAllText(FilePath);
+
+        NetworkHistory history = Store().Load();
+
+        Assert.Equal(new UsageBytes(10, 1), history.On(Today, null));
+        Assert.Equal(default, history.On(Today.AddDays(-1), null));
+        Assert.Equal("Wi-Fi", Assert.Single(history.DeviceNames).Value);
+        Assert.Equal(original, File.ReadAllText(FilePath + ".invalid"));
+    }
+
     [Fact]
     public void Save_KeepsTheOtherComputersProfiles()
     {

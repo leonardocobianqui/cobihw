@@ -8,14 +8,19 @@
         ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner">
 
-    <!-- The app's message box, as on Windows: the text, an optional note and the buttons in the footer band.
-         The texts are selectable, so the message can be copied. -->
+    <!-- The app's message box, as on Windows: the text, an optional file path, an optional note and the buttons in the footer
+         band. The path's buttons sit on the left and don't close the window. The texts are selectable, so the message can be
+         copied. -->
     <DockPanel>
         <Border DockPanel.Dock="Bottom" Classes="footer">
-            <StackPanel Name="Buttons" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" />
+            <DockPanel LastChildFill="False">
+                <StackPanel Name="PathButtons" DockPanel.Dock="Left" Orientation="Horizontal" Spacing="8" />
+                <StackPanel Name="Buttons" DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" />
+            </DockPanel>
         </Border>
         <StackPanel Margin="20,20,20,16" Spacing="12">
             <StackPanel Name="Paragraphs" Spacing="10" />
+            <SelectableTextBlock Name="PathText" FontFamily="monospace" FontSize="12" TextWrapping="Wrap" IsVisible="False" />
             <SelectableTextBlock Name="Note" Classes="muted" TextWrapping="Wrap" IsVisible="False" />
         </StackPanel>
     </DockPanel>

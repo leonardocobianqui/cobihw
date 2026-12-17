@@ -36,6 +36,18 @@ public sealed class SettingsStore
     /// <summary>True when changes can't be saved.</summary>
     public bool IsReadOnly => Access != SettingsAccess.Writable;
 
+    /// <summary>
+    /// Sections of this profile that the last load found damaged, by their names in the file: what couldn't be read went
+    /// back to its defaults, and the file was copied to <see cref="InvalidCopyPath"/> first. Empty when nothing was.
+    /// </summary>
+    public IReadOnlyList<string> RepairedSections { get; private set; } = [];
+
+    /// <summary>True when the last load repaired this profile.</summary>
+    public bool RepairedOnLoad => RepairedSections.Count > 0;
+
+    /// <summary>Full path of the copy kept when the file is damaged.</summary>
+    public string InvalidCopyPath => _file.InvalidCopyPath;
+
     /// <summary>Profile of this computer and user, shared with the other files kept next to the settings.</summary>
     internal ProfileIdentity Identity { get; }
 
@@ -76,9 +88,12 @@ public sealed class SettingsStore
         {
             if (_file.Load() is List<JsonObject> profiles)
             {
-                Access = FolderWritable ? SettingsAccess.Writable : SettingsAccess.FolderNotWritable;
+                Access = _file.IsNewerFormat ? SettingsAccess.NewerFormat
+                    : FolderWritable ? SettingsAccess.Writable
+                    : SettingsAccess.FolderNotWritable;
                 AppSettings settings = OwnSettings(profiles);
-                _lastWritten = Serialize(settings);
+                // A repaired profile differs from the file, so the next save has to write it even if nothing else changes.
+                _lastWritten = RepairedOnLoad ? null : Serialize(settings);
                 return settings;
             }
 
@@ -163,36 +178,35 @@ public sealed class SettingsStore
         return true;
     }
 
-    // No own profile yet: start from the most recently used one.
+    // No own profile yet: start from the most recently used one. A damaged own profile is copied aside before the next
+    // save replaces it; a newer version's file is only read, so nothing is copied and there's nothing to report.
     private AppSettings OwnSettings(List<JsonObject> profiles)
     {
+        RepairedSections = [];
+
         if (profiles.FirstOrDefault(_file.IsOwn) is JsonObject own)
         {
-            return SettingsOf(own) ?? new AppSettings();
+            AppSettings settings = JsonRepair.ReadBySection<AppSettings>(_file.ContentOf(own), out IReadOnlyList<string> damaged);
+
+            if (damaged.Count > 0 && !_file.IsNewerFormat)
+            {
+                _file.KeepCopyAsInvalid();
+                RepairedSections = damaged;
+            }
+
+            return settings;
         }
 
         JsonObject? latest = profiles.OrderByDescending(ProfileFile.LastUsed).FirstOrDefault();
-        return latest is not null && SettingsOf(latest) is AppSettings previous ? previous.ForNewComputer() : new AppSettings();
+        return latest is null ? new AppSettings() : JsonRepair.ReadBySection<AppSettings>(_file.ContentOf(latest), out _).ForNewComputer();
     }
 
     private JsonObject OwnProfile(AppSettings settings) =>
         _file.Own(JsonSerializer.SerializeToNode(settings, ProfileFile.JsonOptions));
 
-    private AppSettings? SettingsOf(JsonObject profile)
-    {
-        try
-        {
-            return _file.ContentOf(profile)?.Deserialize<AppSettings>(ProfileFile.JsonOptions);
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
-    }
-
-    // Format 1 file: its settings become this computer's profile.
+    // Format 1 file, from before the first release: its settings become this computer's profile.
     private static JsonNode? UpgradeSingleObject(JsonNode? root) =>
-        JsonSerializer.SerializeToNode(root?.Deserialize<AppSettings>(ProfileFile.JsonOptions) ?? new AppSettings(), ProfileFile.JsonOptions);
+        JsonSerializer.SerializeToNode(JsonRepair.ReadBySection<AppSettings>(root, out _), ProfileFile.JsonOptions);
 
     private static byte[] Serialize(AppSettings settings) => JsonSerializer.SerializeToUtf8Bytes(settings, ProfileFile.JsonOptions);
 }

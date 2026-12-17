@@ -24,6 +24,7 @@ using CobiHw.Presentation.History;
 using CobiHw.Presentation.Localization;
 using CobiHw.Presentation.Resources;
 using CobiHw.Presentation.Settings;
+using CobiHw.Presentation.Tray;
 
 namespace CobiHw.App.Linux;
 
@@ -202,7 +203,19 @@ public partial class App : Application, IWidgetHost
         {
             Console.Error.WriteLine($"{LinuxProfile.SettingsFolder}: {Strings.Settings_FolderReadOnly}");
         }
+        else if (store.Access == SettingsAccess.NewerFormat)
+        {
+            ShowSettingsNotice(Strings.Settings_NewerFormat, store.FilePath);
+        }
+        else if (store.RepairedOnLoad)
+        {
+            ShowSettingsNotice(SettingsNotice.Repaired(store.RepairedSections), store.InvalidCopyPath);
+        }
     }
+
+    // A notice about the settings file, with its path; the widget keeps working while it's open.
+    private static async void ShowSettingsNotice(string text, string path) =>
+        await MessageWindow.Show(null, TrayTooltip.Title, text, [Strings.Common_Ok], path: path);
 
     // Network devices are listed on a background thread (their addresses come from the kernel); the window opens when they
     // arrive. One window at a time.
