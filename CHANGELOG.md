@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-17
+
 ### Changed
 
 - FPS no longer runs cobihw as administrator. Turning it on asks Windows once to add your account to the Performance Log Users group, and FPS starts after you sign out and back in, or restart the computer. It now also works on standard accounts, with an administrator's password.
@@ -91,7 +93,8 @@ First public release.
 - Start with Windows, and an option to remove everything the app registered in Windows.
 - Portable and framework-dependent packages for Windows x64.
 
-[Unreleased]: https://github.com/leonardocobianqui/cobihw/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/leonardocobianqui/cobihw/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/leonardocobianqui/cobihw/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/leonardocobianqui/cobihw/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/leonardocobianqui/cobihw/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/leonardocobianqui/cobihw/compare/v1.1.0...v1.2.0

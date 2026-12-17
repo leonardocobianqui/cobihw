@@ -1,0 +1,132 @@
+{
+  "Format": 2,
+  "Profiles": [
+    {
+      "Computer": "TEST-PC",
+      "UserId": "S-1-5-21-1000-1000-1000-1001",
+      "UserName": "tester",
+      "LastUsed": "2026-12-01T12:00:00\u002B00:00",
+      "Settings": {
+        "WindowX": 1,
+        "WindowY": 1,
+        "Mode": "Desktop",
+        "Layout": "CompactVertical",
+        "SnapToEdges": true,
+        "PositionLocked": true,
+        "SettingsWidth": 1,
+        "SettingsHeight": 1,
+        "ClickThrough": true,
+        "InteractionKey": "CtrlAlt",
+        "Display": {
+          "ShowCpu": true,
+          "ShowGpu": true,
+          "ShowMemory": true,
+          "ShowDisk": true,
+          "ShowNetwork": true,
+          "ShowBattery": true,
+          "ShowFps": true,
+          "DiskSource": "Specific",
+          "DiskNumber": 1,
+          "ShowDiskSpeed": true,
+          "Gpu": {
+            "VendorId": 1,
+            "DeviceId": 1,
+            "Instance": 1,
+            "Name": "sample"
+          },
+          "ShowGpuTemperature": true,
+          "DetailedTooltip": true,
+          "Order": {
+            "Items": [
+              "Cpu",
+              "Gpu",
+              "Memory",
+              "Disk",
+              "Network",
+              "Battery"
+            ]
+          }
+        },
+        "Colors": {
+          "Enabled": true,
+          "NormalColor": "sample",
+          "WarningColor": "sample",
+          "CriticalColor": "sample",
+          "Cpu": {
+            "Warning": 1,
+            "Critical": 1
+          },
+          "Gpu": {
+            "Warning": 1,
+            "Critical": 1
+          },
+          "Memory": {
+            "Warning": 1,
+            "Critical": 1
+          },
+          "Disk": {
+            "Warning": 1,
+            "Critical": 1
+          }
+        },
+        "Network": {
+          "PingEnabled": true,
+          "PingHost": "sample",
+          "Devices": {
+            "Overrides": [
+              {
+                "Id": "7f0c2a51-3c1e-4c55-9a2b-1d2e3f405162",
+                "Monitored": true
+              }
+            ]
+          },
+          "DefaultDevice": {
+            "Id": "7f0c2a51-3c1e-4c55-9a2b-1d2e3f405162",
+            "Name": "sample"
+          }
+        },
+        "Appearance": {
+          "BackgroundColor": "sample",
+          "Transparency": 1,
+          "TextColor": "sample",
+          "TextWeight": "Bold",
+          "Scale": 1,
+          "BorderMode": "Hover",
+          "BorderColor": "sample",
+          "BorderThickness": 1,
+          "BorderTransparency": 1,
+          "CornerRadius": 1,
+          "BarRadius": 1
+        },
+        "Language": "sample",
+        "Theme": "Dark",
+        "NetworkSession": {
+          "BootTimeUtc": "2026-12-01T12:00:00Z",
+          "UptimeMillisecondsAtSave": 1,
+          "ReceivedBytes": 1,
+          "SentBytes": 1,
+          "LastCounters": {
+            "1": {
+              "ReceivedBytes": 1,
+              "SentBytes": 1
+            }
+          },
+          "Devices": {
+            "7f0c2a51-3c1e-4c55-9a2b-1d2e3f405162": {
+              "ReceivedBytes": 1,
+              "SentBytes": 1
+            }
+          }
+        },
+        "LastSpeedTest": {
+          "MeasuredAt": "2026-12-01T12:00:00\u002B00:00",
+          "DownloadBitsPerSecond": 1,
+          "UploadBitsPerSecond": 1,
+          "LatencyMilliseconds": 1,
+          "JitterMilliseconds": 1
+        },
+        "AddedToPerformanceLogUsers": true
+      }
+    }
+  ]
+}
