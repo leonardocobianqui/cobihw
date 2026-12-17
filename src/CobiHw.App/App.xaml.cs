@@ -198,6 +198,14 @@ public partial class App : Application, IWidgetHost
         {
             MessageWindow.Show(null, TrayTooltip.Title, Strings.Settings_FolderReadOnly, MessageBoxButton.OK, MessageBoxImage.Warning);
         }
+        else if (_settingsStore.Access == SettingsAccess.NewerFormat)
+        {
+            MessageWindow.Show(null, TrayTooltip.Title, Strings.Settings_NewerFormat, MessageBoxButton.OK, MessageBoxImage.Warning, path: _settingsStore.FilePath);
+        }
+        else if (_settingsStore.RepairedOnLoad)
+        {
+            MessageWindow.Show(null, TrayTooltip.Title, SettingsNotice.Repaired(_settingsStore.RepairedSections), MessageBoxButton.OK, MessageBoxImage.Warning, path: _settingsStore.InvalidCopyPath);
+        }
     }
 
     void IWidgetHost.ApplyMode(WidgetMode mode) => _window?.ApplyMode(mode);

@@ -1486,4 +1486,36 @@
     <value>FPS permission (Performance Log Users group)</value>
     <comment>List item</comment>
   </data>
+  <data name="Format_SettingsRepaired" xml:space="preserve">
+    <value>Part of the program's settings file had errors and went back to the defaults: {0}. A copy of the file was kept at:</value>
+    <comment>Startup notice: {0} = the damaged parts; the full path of the copy goes under the text</comment>
+  </data>
+  <data name="Settings_NewerFormat" xml:space="preserve">
+    <value>This settings file is from a newer version of cobihw. It was opened read-only, and nothing from this session will be saved.</value>
+    <comment>Startup notice: the settings file is in a newer version's format</comment>
+  </data>
+  <data name="SettingsPart_Windows" xml:space="preserve">
+    <value>Window position and size</value>
+    <comment>Settings repaired notice: the window positions and sizes, and the widget layout</comment>
+  </data>
+  <data name="SettingsPart_SpeedTest" xml:space="preserve">
+    <value>Last speed test</value>
+    <comment>Settings repaired notice: the last speed test result</comment>
+  </data>
+  <data name="SettingsPart_NetworkSession" xml:space="preserve">
+    <value>Network session usage</value>
+    <comment>Settings repaired notice: the data counted in the network session</comment>
+  </data>
+  <data name="SettingsPart_Everything" xml:space="preserve">
+    <value>All of this computer's settings</value>
+    <comment>Settings repaired notice: the whole profile of this computer went back to the defaults</comment>
+  </data>
+  <data name="Common_CopyPath" xml:space="preserve">
+    <value>Copy path</value>
+    <comment>Button: copies the file path shown in the message</comment>
+  </data>
+  <data name="Common_OpenFolder" xml:space="preserve">
+    <value>Open folder</value>
+    <comment>Button: opens the folder of the file shown in the message</comment>
+  </data>
 </root>

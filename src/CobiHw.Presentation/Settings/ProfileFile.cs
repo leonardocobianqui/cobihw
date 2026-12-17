@@ -2,6 +2,7 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 
 namespace CobiHw.Presentation.Settings;
 
@@ -11,16 +12,28 @@ namespace CobiHw.Presentation.Settings;
 /// </summary>
 /// <remarks>
 /// Writes go to a temporary file that replaces the original, under a lock file, so a crash or a second
-/// instance (e.g. the copy running as administrator for FPS) can't leave a half-written file.
+/// process can't leave a half-written file.
 /// Profiles of other computers are kept as raw JSON, so newer fields written by another version survive.
+/// A file whose "Format" is newer than this version's is read but never written: this version can't know what it would lose.
 /// </remarks>
 internal sealed class ProfileFile
 {
-    /// <summary>How every file of the app is written: indented, enums by name.</summary>
+    /// <summary>
+    /// How every file of the app is written and read: indented, enums by name. Reading is strict (no null where the type
+    /// doesn't allow it, no missing constructor parameter, no enum as a number), and <see cref="JsonRepair"/> decides what
+    /// to keep when a file breaks those rules.
+    /// </summary>
+    /// <remarks>
+    /// The resolver is set here because <see cref="JsonRepair"/> asks for type metadata before the first read or write,
+    /// and the options only get the default one from the serializer itself.
+    /// </remarks>
     public static readonly JsonSerializerOptions JsonOptions = new()
     {
+        TypeInfoResolver = new DefaultJsonTypeInfoResolver(),
         WriteIndented = true,
-        Converters = { new JsonStringEnumConverter() },
+        RespectNullableAnnotations = true,
+        RespectRequiredConstructorParameters = true,
+        Converters = { new JsonStringEnumConverter(namingPolicy: null, allowIntegerValues: false) },
     };
 
     private readonly ProfileIdentity _identity;
@@ -48,13 +61,21 @@ internal sealed class ProfileFile
     /// <summary>Full path of the file.</summary>
     public string FilePath { get; }
 
+    /// <summary>Where a damaged or unreadable file is copied or moved: next to it, with ".invalid" added.</summary>
+    public string InvalidCopyPath => FilePath + ".invalid";
+
     /// <summary>Profiles as last read or written, for when the file can't be read now.</summary>
     public IReadOnlyList<JsonObject> Known { get; private set; } = [];
+
+    /// <summary>True when the file last read was written by a newer version, in a format this one doesn't write.</summary>
+    public bool IsNewerFormat { get; private set; }
 
     /// <summary>Reads every profile.</summary>
     /// <returns>Null when another process holds the file; empty when there's no file yet, or an invalid one that was set aside.</returns>
     public List<JsonObject>? TryRead()
     {
+        IsNewerFormat = false;
+
         if (!File.Exists(FilePath))
         {
             return [];
@@ -66,6 +87,7 @@ internal sealed class ProfileFile
 
             if (root is JsonObject document && document["Profiles"] is JsonArray profiles)
             {
+                IsNewerFormat = document["Format"] is JsonValue format && format.TryGetValue(out int version) && version > _formatVersion;
                 return [.. profiles.OfType<JsonObject>().Select(profile => profile.DeepClone().AsObject())];
             }
 
@@ -104,7 +126,7 @@ internal sealed class ProfileFile
 
     /// <summary>Read-modify-write under the lock file, re-reading first so changes from another instance aren't lost.</summary>
     /// <param name="change">Gets the profiles in the file now and returns the profiles to write.</param>
-    /// <returns>False when the file is busy or can't be written.</returns>
+    /// <returns>False when the file is busy, can't be written, or is in a newer format.</returns>
     public bool Rewrite(Func<List<JsonObject>, List<JsonObject>> change)
     {
         string temporaryPath = FilePath + ".tmp";
@@ -114,7 +136,7 @@ internal sealed class ProfileFile
             // FileShare.None makes this an exclusive lock between processes; DeleteOnClose removes it afterwards.
             using FileStream gate = new(FilePath + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose);
 
-            if (TryRead() is not List<JsonObject> current)
+            if (TryRead() is not List<JsonObject> current || IsNewerFormat)
             {
                 return false;
             }
@@ -218,7 +240,7 @@ internal sealed class ProfileFile
     {
         try
         {
-            File.Copy(FilePath, FilePath + ".invalid", overwrite: true);
+            File.Copy(FilePath, InvalidCopyPath, overwrite: true);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -230,7 +252,7 @@ internal sealed class ProfileFile
     {
         try
         {
-            File.Move(FilePath, FilePath + ".invalid", overwrite: true);
+            File.Move(FilePath, InvalidCopyPath, overwrite: true);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {

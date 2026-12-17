@@ -1,5 +1,4 @@
 using System.IO;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using CobiHw.Presentation.Settings;
 
@@ -37,8 +36,12 @@ public sealed class HistoryStore
     public string FilePath => _file.FilePath;
 
     /// <summary>Store in the same folder as the settings, for the same computer and user.</summary>
+    /// <remarks>
+    /// Settings written by a newer version mean that version runs from this folder, so the history isn't written either:
+    /// that version may keep the two files in step in a way this one doesn't know.
+    /// </remarks>
     public static HistoryStore BesideSettings(SettingsStore settings) =>
-        new(Path.Combine(Path.GetDirectoryName(settings.FilePath)!, FileName), settings.Identity, settings.FolderWritable);
+        new(Path.Combine(Path.GetDirectoryName(settings.FilePath)!, FileName), settings.Identity, settings.FolderWritable && settings.Access != SettingsAccess.NewerFormat);
 
     /// <summary>Loads this profile's history.</summary>
     /// <returns>Empty when there's no file yet or another process holds it; in that case the next save reads it again.</returns>
@@ -50,8 +53,9 @@ public sealed class HistoryStore
         }
 
         _loaded = true;
-        NetworkHistory history = OwnHistory(profiles);
-        _lastWritten = HistoryJson.ToBytes(history);
+        NetworkHistory history = OwnHistory(profiles, out bool repaired);
+        // A repaired history differs from the file, so the next save has to write it even if nothing else changes.
+        _lastWritten = repaired ? null : HistoryJson.ToBytes(history);
         return history;
     }
 
@@ -72,7 +76,7 @@ public sealed class HistoryStore
                 return false;
             }
 
-            history.Merge(OwnHistory(profiles));
+            history.Merge(OwnHistory(profiles, out _));
             _loaded = true;
         }
 
@@ -119,22 +123,24 @@ public sealed class HistoryStore
         return Save(history);
     }
 
-    // A profile whose history can't be read is kept aside as .invalid, so the next save doesn't silently replace it.
-    private NetworkHistory OwnHistory(List<JsonObject> profiles)
+    // What can't be read is dropped item by item, after the file is copied to .invalid, so the next save doesn't
+    // silently lose it. A newer version's file is never written, so there's nothing to copy.
+    private NetworkHistory OwnHistory(List<JsonObject> profiles, out bool repaired)
     {
+        repaired = false;
+
         if (profiles.FirstOrDefault(_file.IsOwn) is not JsonObject own)
         {
             return new NetworkHistory();
         }
 
-        try
-        {
-            return HistoryJson.FromNode(_file.ContentOf(own));
-        }
-        catch (JsonException)
+        NetworkHistory history = HistoryJson.FromNode(_file.ContentOf(own), out repaired);
+
+        if (repaired && !_file.IsNewerFormat)
         {
             _file.KeepCopyAsInvalid();
-            return new NetworkHistory();
         }
+
+        return history;
     }
 }

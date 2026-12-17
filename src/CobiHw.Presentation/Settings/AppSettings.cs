@@ -44,7 +44,12 @@ public enum ViewLayout
 /// <summary>
 /// Everything saved for one computer and user, serialized as JSON inside the settings file.
 /// </summary>
-/// <remarks>New properties need a default that matches the old behavior, so older files keep loading.</remarks>
+/// <remarks>
+/// New properties, and new constructor parameters of the records saved here, need a default that matches the old
+/// behavior, so older files keep loading; lists and dictionaries never hold null. Reading is strict and a damaged section
+/// goes back to its default (<see cref="JsonRepair"/>), so breaking this rule would reset users' settings:
+/// <c>SettingsLoadTests</c> loads a file from every release to catch it.
+/// </remarks>
 public sealed class AppSettings
 {
     /// <summary>Widget position in physical pixels; null = first run.</summary>
@@ -79,7 +84,7 @@ public sealed class AppSettings
     public bool AddedToPerformanceLogUsers { get; set; }
 
     /// <summary>Settings for a computer or user without a profile, copied from the most recent profile.</summary>
-    /// <remarks>Hardware-specific choices (disk, GPU, network devices, FPS task) and the window position start fresh.</remarks>
+    /// <remarks>Hardware-specific choices (disk, GPU, network devices, FPS) and the window position start fresh.</remarks>
     public AppSettings ForNewComputer() => new()
     {
         Mode = Mode,

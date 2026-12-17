@@ -3295,5 +3295,77 @@ namespace CobiHw.Presentation.Resources {
             }
         }
 
+        /// <summary>
+        ///   Looks up a localized string similar to This settings file is from a newer version of cobihw. It was opened read-only, and nothing from this session will be saved..
+        /// </summary>
+        public static string Settings_NewerFormat {
+            get {
+                return ResourceManager.GetString("Settings_NewerFormat", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Part of the program's settings file had errors and went back to the defaults: {0}. A copy of the file was kept at:.
+        /// </summary>
+        public static string Format_SettingsRepaired {
+            get {
+                return ResourceManager.GetString("Format_SettingsRepaired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Window position and size.
+        /// </summary>
+        public static string SettingsPart_Windows {
+            get {
+                return ResourceManager.GetString("SettingsPart_Windows", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Last speed test.
+        /// </summary>
+        public static string SettingsPart_SpeedTest {
+            get {
+                return ResourceManager.GetString("SettingsPart_SpeedTest", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Network session usage.
+        /// </summary>
+        public static string SettingsPart_NetworkSession {
+            get {
+                return ResourceManager.GetString("SettingsPart_NetworkSession", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to All of this computer's settings.
+        /// </summary>
+        public static string SettingsPart_Everything {
+            get {
+                return ResourceManager.GetString("SettingsPart_Everything", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Copy path.
+        /// </summary>
+        public static string Common_CopyPath {
+            get {
+                return ResourceManager.GetString("Common_CopyPath", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Open folder.
+        /// </summary>
+        public static string Common_OpenFolder {
+            get {
+                return ResourceManager.GetString("Common_OpenFolder", resourceCulture);
+            }
+        }
+
     }
 }

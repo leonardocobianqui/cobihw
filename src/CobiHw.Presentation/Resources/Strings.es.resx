@@ -1126,4 +1126,28 @@
   <data name="RemoveFromWindows_FpsPermission" xml:space="preserve">
     <value>Permiso del FPS (grupo Usuarios del registro de rendimiento)</value>
   </data>
+  <data name="Format_SettingsRepaired" xml:space="preserve">
+    <value>Parte del archivo de configuración del programa tenía errores y volvió a los valores predeterminados: {0}. Se guardó una copia del archivo en:</value>
+  </data>
+  <data name="Settings_NewerFormat" xml:space="preserve">
+    <value>Este archivo de configuración es de una versión más nueva de cobihw. Se abrió solo para lectura, y no se guardará nada de esta sesión.</value>
+  </data>
+  <data name="SettingsPart_Windows" xml:space="preserve">
+    <value>Posición y tamaño de las ventanas</value>
+  </data>
+  <data name="SettingsPart_SpeedTest" xml:space="preserve">
+    <value>Última prueba de velocidad</value>
+  </data>
+  <data name="SettingsPart_NetworkSession" xml:space="preserve">
+    <value>Consumo de la sesión de red</value>
+  </data>
+  <data name="SettingsPart_Everything" xml:space="preserve">
+    <value>Toda la configuración de este equipo</value>
+  </data>
+  <data name="Common_CopyPath" xml:space="preserve">
+    <value>Copiar ruta</value>
+  </data>
+  <data name="Common_OpenFolder" xml:space="preserve">
+    <value>Abrir carpeta</value>
+  </data>
 </root>

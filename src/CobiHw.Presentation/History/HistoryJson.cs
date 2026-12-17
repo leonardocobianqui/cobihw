@@ -22,31 +22,63 @@ internal static class HistoryJson
     public static byte[] ToBytes(NetworkHistory history) =>
         JsonSerializer.SerializeToUtf8Bytes(ToData(history), ProfileFile.JsonOptions);
 
-    /// <summary>A history read from JSON.</summary>
-    /// <exception cref="JsonException">The JSON isn't a history.</exception>
-    public static NetworkHistory FromNode(JsonNode? node)
+    /// <summary>A history read from JSON, item by item: a damaged day or device name is dropped and the rest is kept.</summary>
+    /// <param name="node">The saved history.</param>
+    /// <param name="repaired">True when anything was dropped.</param>
+    public static NetworkHistory FromNode(JsonNode? node, out bool repaired)
     {
         var history = new NetworkHistory();
+        repaired = false;
 
-        if (node?.Deserialize<HistoryData>(ProfileFile.JsonOptions) is not HistoryData data)
+        if (node is null)
         {
             return history;
         }
 
-        foreach (DayData day in data.Days ?? [])
+        if (node is not JsonObject data)
         {
-            history.Add(new DayUsage(
-                day.Date,
-                new UsageBytes(day.Received, day.Sent),
-                (day.Devices ?? []).ToDictionary(device => device.Key, device => new UsageBytes(device.Value.Received, device.Value.Sent))));
+            repaired = true;
+            return history;
         }
 
-        foreach ((Guid id, string? name) in data.Devices ?? [])
+        if (data["Days"] is JsonArray days)
         {
-            if (name is not null)
+            foreach (JsonNode? item in days)
             {
-                history.NameDevice(id, name);
+                DayData? day = JsonRepair.ReadItem<DayData>(item, out bool dayRepaired);
+                repaired |= dayRepaired;
+
+                if (day is not null)
+                {
+                    history.Add(new DayUsage(
+                        day.Date,
+                        new UsageBytes(day.Received, day.Sent),
+                        (day.Devices ?? []).ToDictionary(device => device.Key, device => new UsageBytes(device.Value.Received, device.Value.Sent))));
+                }
             }
+        }
+        else
+        {
+            repaired |= data["Days"] is not null;
+        }
+
+        if (data["Devices"] is JsonObject names)
+        {
+            foreach ((string key, JsonNode? value) in names)
+            {
+                if (Guid.TryParse(key, out Guid id) && value is JsonValue text && text.TryGetValue(out string? name))
+                {
+                    history.NameDevice(id, name);
+                }
+                else
+                {
+                    repaired = true;
+                }
+            }
+        }
+        else
+        {
+            repaired |= data["Devices"] is not null;
         }
 
         return history;
